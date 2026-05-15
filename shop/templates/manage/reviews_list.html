@@ -1,0 +1,319 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}Отзывы{% endblock %}
+{% block page_title %}Отзывы покупателей{% endblock %}
+
+{% block content %}
+
+<div class="rstat-grid">
+    <a href="?" class="rstat {% if not rating and not reply %}rstat--active{% endif %}">
+        <div class="rstat__num">{{ stats.total }}</div>
+        <div class="rstat__lbl">Всего отзывов</div>
+    </a>
+    <a href="?reply=without" class="rstat rstat--warn {% if reply == 'without' %}rstat--active{% endif %}">
+        <div class="rstat__num">{{ stats.no_reply }}</div>
+        <div class="rstat__lbl">Без ответа</div>
+    </a>
+    <a href="?reply=with" class="rstat rstat--ok {% if reply == 'with' %}rstat--active{% endif %}">
+        <div class="rstat__num">{{ stats.with_reply }}</div>
+        <div class="rstat__lbl">С ответом</div>
+    </a>
+    <a href="?rating=1" class="rstat rstat--bad {% if rating == '1' %}rstat--active{% endif %}">
+        <div class="rstat__num">{{ stats.bad }}</div>
+        <div class="rstat__lbl">≤ 3 звезды</div>
+    </a>
+</div>
+
+<div class="mtoolbar">
+    <form method="get" class="mtoolbar__form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по автору, тексту или товару..." class="minput">
+        <select name="rating" class="minput" style="max-width:160px" onchange="this.form.submit()">
+            <option value="">Все оценки</option>
+            {% for n in "54321"|make_list %}
+                <option value="{{ n }}" {% if rating == n %}selected{% endif %}>{{ n }} ★</option>
+            {% endfor %}
+        </select>
+        <select name="reply" class="minput" style="max-width:160px" onchange="this.form.submit()">
+            <option value="">Любые</option>
+            <option value="without" {% if reply == 'without' %}selected{% endif %}>Без ответа</option>
+            <option value="with" {% if reply == 'with' %}selected{% endif %}>С ответом</option>
+        </select>
+        <select name="product" class="minput" style="max-width:220px" onchange="this.form.submit()">
+            <option value="">Все товары</option>
+            {% for p in products %}
+                <option value="{{ p.id }}" {% if product_id == p.id|stringformat:'s' %}selected{% endif %}>{{ p.name|truncatechars:40 }}</option>
+            {% endfor %}
+        </select>
+        <button class="mbtn" type="submit">Найти</button>
+        {% if q or rating or reply or product_id %}<a href="?" class="mbtn mbtn--ghost">Сброс</a>{% endif %}
+    </form>
+</div>
+
+<div class="rlist">
+    {% for r in reviews %}
+        <article class="ritem" id="review-{{ r.pk }}">
+            <header class="ritem__head">
+                <div class="ritem__author">
+                    <div class="ritem__avatar">{{ r.author|slice:":1" }}</div>
+                    <div>
+                        <div class="ritem__name">{{ r.author }}</div>
+                        <div class="ritem__date">{{ r.created_at|date:"d.m.Y H:i" }}</div>
+                    </div>
+                </div>
+                <div class="ritem__stars">
+                    {% for _ in "12345"|make_list %}{% if forloop.counter <= r.rating %}<span class="ritem__star ritem__star--on">★</span>{% else %}<span class="ritem__star">★</span>{% endif %}{% endfor %}
+                </div>
+                <div class="ritem__product">
+                    <a href="{{ r.product.get_absolute_url }}" target="_blank">{{ r.product.name|truncatechars:36 }}</a>
+                </div>
+            </header>
+            <p class="ritem__text">{{ r.text }}</p>
+
+            {% if r.admin_reply %}
+                <div class="ritem__reply">
+                    <div class="ritem__reply-head">
+                        <span class="ritem__reply-icon">⚡</span>
+                        <strong>Ответ магазина</strong>
+                        {% if r.reply_date %}<span class="ritem__reply-date">{{ r.reply_date|date:"d.m.Y" }}</span>{% endif %}
+                    </div>
+                    <p>{{ r.admin_reply }}</p>
+                </div>
+            {% endif %}
+
+            <details class="ritem__actions">
+                <summary>
+                    {% if r.admin_reply %}✏️ Изменить ответ{% else %}💬 Ответить{% endif %}
+                </summary>
+                <form method="post" action="{% url 'shop:manage_review_reply' r.pk %}" class="ritem__reply-form">
+                    {% csrf_token %}
+                    <textarea name="admin_reply" class="minput" rows="3" placeholder="Напишите ответ от имени магазина...">{{ r.admin_reply }}</textarea>
+                    <div class="ritem__btns">
+                        <button type="submit" class="mbtn mbtn--primary">Сохранить</button>
+                    </div>
+                </form>
+            </details>
+
+            <form method="post" action="{% url 'shop:manage_review_delete' r.pk %}" class="ritem__delete" onsubmit="return confirm('Удалить отзыв от {{ r.author|escapejs }}?');">
+                {% csrf_token %}
+                <button type="submit" class="mbtn-sm mbtn-sm--danger" title="Удалить отзыв">🗑</button>
+            </form>
+        </article>
+    {% empty %}
+        <p class="mempty">Отзывов нет.</p>
+    {% endfor %}
+</div>
+
+<style>
+.rstat-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+}
+@media (max-width: 800px) { .rstat-grid { grid-template-columns: repeat(2, 1fr); } }
+.rstat {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: all 0.15s;
+    color: var(--text);
+    box-shadow: var(--shadow-sm);
+}
+.rstat:hover { transform: translateY(-2px); box-shadow: var(--shadow); color: var(--text); }
+.rstat--active { border-color: var(--accent); background: var(--accent-soft); }
+.rstat__num { font-size: 28px; font-weight: 800; line-height: 1; letter-spacing: -0.02em; }
+.rstat__lbl { font-size: 12px; color: var(--muted); font-weight: 600; margin-top: 4px; }
+.rstat--warn .rstat__num { color: #d97706; }
+.rstat--ok   .rstat__num { color: var(--success); }
+.rstat--bad  .rstat__num { color: var(--danger); }
+
+.rlist { display: flex; flex-direction: column; gap: 12px; }
+.ritem {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    position: relative;
+}
+.ritem__head {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 10px;
+    padding-right: 40px;
+}
+@media (max-width: 800px) {
+    .ritem__head { grid-template-columns: 1fr; }
+    .ritem__product { text-align: left; }
+}
+.ritem__author { display: flex; align-items: center; gap: 10px; }
+.ritem__avatar {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+.ritem__name { font-size: 14px; font-weight: 700; color: var(--text); }
+.ritem__date { font-size: 12px; color: var(--muted); }
+.ritem__stars { font-size: 16px; letter-spacing: 2px; color: #d4d4d8; }
+.ritem__star--on { color: #f59e0b; }
+.ritem__product { text-align: right; font-size: 13px; }
+.ritem__product a { color: var(--accent); font-weight: 600; }
+.ritem__text { color: var(--text); font-size: 14px; line-height: 1.55; }
+
+.ritem__reply {
+    margin-top: 12px;
+    padding: 10px 14px;
+    background: var(--accent-soft);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+}
+.ritem__reply-head { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; font-size: 13px; }
+.ritem__reply-icon {
+    width: 22px; height: 22px;
+    background: var(--accent);
+    color: #fff;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    font-size: 11px;
+}
+.ritem__reply-date { color: var(--muted); font-size: 12px; margin-left: auto; }
+.ritem__reply p { margin: 0; font-size: 13px; color: var(--text); line-height: 1.55; }
+
+.ritem__actions {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--border);
+}
+.ritem__actions summary {
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    padding: 6px 0;
+    list-style: none;
+}
+.ritem__actions summary::-webkit-details-marker { display: none; }
+.ritem__actions[open] summary { margin-bottom: 10px; }
+.ritem__reply-form { display: flex; flex-direction: column; gap: 10px; }
+.ritem__btns { display: flex; gap: 8px; }
+
+.ritem__delete {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+}
+.ritem__delete button {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: 14px;
+}
+
+.ritem-toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 999;
+    background: #16a34a;
+    color: #fff;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-weight: 700;
+    font-size: 14px;
+    box-shadow: 0 14px 32px rgba(22, 163, 74, 0.35);
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.25s, transform 0.25s;
+    pointer-events: none;
+}
+.ritem-toast.is-show { opacity: 1; transform: translateY(0); }
+.ritem-flash { animation: rflash 1.4s ease-out; }
+@keyframes rflash {
+    0%   { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0.55); border-color: var(--accent); }
+    40%  { box-shadow: 0 0 0 8px rgba(79, 70, 229, 0.18); border-color: var(--accent); }
+    100% { box-shadow: 0 0 0 0 rgba(79, 70, 229, 0); }
+}
+</style>
+
+<div class="ritem-toast" id="ritemToast">Ответ сохранён</div>
+
+<script>
+(function(){
+    function getCookie(name){
+        var v = '; ' + document.cookie;
+        var p = v.split('; ' + name + '=');
+        return p.length === 2 ? p.pop().split(';').shift() : '';
+    }
+    function showToast(text){
+        var t = document.getElementById('ritemToast');
+        if (!t) return;
+        t.textContent = text;
+        t.classList.add('is-show');
+        setTimeout(function(){ t.classList.remove('is-show'); }, 2200);
+    }
+
+    document.querySelectorAll('.ritem__reply-form').forEach(function(form){
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            var btn = form.querySelector('button[type=submit]');
+            var origText = btn.textContent;
+            btn.disabled = true;
+            btn.textContent = 'Сохраняем...';
+
+            var fd = new FormData(form);
+            fetch(form.action, {
+                method: 'POST',
+                headers: { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRFToken': getCookie('csrftoken') },
+                body: fd
+            }).then(function(r){ return r.json(); }).then(function(d){
+                var ritem = form.closest('.ritem');
+                var details = form.closest('details');
+                var existingReply = ritem.querySelector('.ritem__reply');
+
+                if (d.has_reply) {
+                    var html = '<div class="ritem__reply-head">'
+                             + '<span class="ritem__reply-icon">⚡</span>'
+                             + '<strong>Ответ магазина</strong>'
+                             + '<span class="ritem__reply-date">' + (d.reply_date || '') + '</span>'
+                             + '</div><p></p>';
+                    if (existingReply) {
+                        existingReply.innerHTML = html;
+                    } else {
+                        existingReply = document.createElement('div');
+                        existingReply.className = 'ritem__reply';
+                        existingReply.innerHTML = html;
+                        details.parentNode.insertBefore(existingReply, details);
+                    }
+                    existingReply.querySelector('p').textContent = d.reply_text;
+                    details.querySelector('summary').innerHTML = '✏️ Изменить ответ';
+                } else {
+                    if (existingReply) existingReply.remove();
+                    details.querySelector('summary').innerHTML = '💬 Ответить';
+                }
+
+                details.open = false;
+                ritem.classList.add('ritem-flash');
+                setTimeout(function(){ ritem.classList.remove('ritem-flash'); }, 1500);
+                showToast(d.has_reply ? 'Ответ сохранён' : 'Ответ удалён');
+            }).catch(function(){
+                showToast('Ошибка, попробуйте ещё раз');
+            }).finally(function(){
+                btn.disabled = false;
+                btn.textContent = origText;
+            });
+        });
+    });
+})();
+</script>
+{% endblock %}

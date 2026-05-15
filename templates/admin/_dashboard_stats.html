@@ -1,0 +1,365 @@
+{% load shop_extras %}
+<div class="dashboard-modern">
+
+  <div class="dash-welcome">
+    <div>
+      <h1>Управление магазином</h1>
+      <p>Выберите раздел или используйте быстрые действия ниже</p>
+    </div>
+    <a href="/" class="dash-welcome__site" target="_blank">
+      <span>Открыть сайт</span>
+      <span class="arrow">↗</span>
+    </a>
+  </div>
+
+  <div class="dash-tiles">
+    <a href="{% url 'admin:shop_product_changelist' %}" class="dash-tile dash-tile--products">
+      <div class="dash-tile__icon">📦</div>
+      <div class="dash-tile__main">
+        <div class="dash-tile__num">{{ products_count }}</div>
+        <div class="dash-tile__label">Товары</div>
+      </div>
+      <div class="dash-tile__act">Управлять →</div>
+    </a>
+
+    <a href="{% url 'admin:shop_order_changelist' %}" class="dash-tile dash-tile--orders">
+      <div class="dash-tile__icon">🛒</div>
+      <div class="dash-tile__main">
+        <div class="dash-tile__num">{{ orders_count }}</div>
+        <div class="dash-tile__label">Заказы{% if new_orders_count %} <span class="dash-tile__dot">{{ new_orders_count }} новых</span>{% endif %}</div>
+      </div>
+      <div class="dash-tile__act">Открыть →</div>
+    </a>
+
+    <a href="{% url 'admin:shop_category_changelist' %}" class="dash-tile dash-tile--cats">
+      <div class="dash-tile__icon">📁</div>
+      <div class="dash-tile__main">
+        <div class="dash-tile__num">{{ categories_count|default:'—' }}</div>
+        <div class="dash-tile__label">Категории</div>
+      </div>
+      <div class="dash-tile__act">Открыть →</div>
+    </a>
+
+    <a href="{% url 'admin:auth_user_changelist' %}" class="dash-tile dash-tile--users">
+      <div class="dash-tile__icon">👤</div>
+      <div class="dash-tile__main">
+        <div class="dash-tile__num">{{ users_count }}</div>
+        <div class="dash-tile__label">Пользователи</div>
+      </div>
+      <div class="dash-tile__act">Открыть →</div>
+    </a>
+  </div>
+
+  <div class="dash-quick">
+    <a href="{% url 'admin:shop_product_add' %}" class="dash-quick__btn dash-quick__btn--primary">
+      <span>＋</span> Добавить товар
+    </a>
+    <a href="{% url 'admin:shop_category_add' %}" class="dash-quick__btn">
+      <span>＋</span> Добавить категорию
+    </a>
+  </div>
+
+  <div class="dash-summary">
+    <div class="dash-summary__item">
+      <div class="dash-summary__label">Выручка за неделю</div>
+      <div class="dash-summary__value">{{ week_revenue|default:0 }} <small>сум</small></div>
+    </div>
+    <div class="dash-summary__item dash-summary__item--warn">
+      <div class="dash-summary__label">Заканчиваются (≤ 5 шт)</div>
+      <div class="dash-summary__value">{{ low_stock_count }}</div>
+    </div>
+    <div class="dash-summary__item dash-summary__item--danger">
+      <div class="dash-summary__label">Нет на складе</div>
+      <div class="dash-summary__value">{{ out_of_stock_count }}</div>
+    </div>
+  </div>
+
+  <div class="dash-grid-2">
+    <div class="dash-panel">
+      <div class="dash-panel__head">
+        <h3>Последние заказы</h3>
+        <a href="{% url 'admin:shop_order_changelist' %}" class="dash-panel__link">Все заказы →</a>
+      </div>
+      <div class="dash-panel__body">
+        {% for order in recent_orders %}
+          <a href="{% url 'admin:shop_order_change' order.pk %}" class="dash-row">
+            <div class="dash-row__main">
+              <strong>#{{ order.pk }} — {{ order.full_name }}</strong>
+              <small>{{ order.phone }} · {{ order.created_at|date:'j M, H:i' }}</small>
+            </div>
+            <div class="dash-row__price">{{ order.total|money }} сум</div>
+            <span class="dash-row__status dash-row__status--{{ order.status }}">{{ order.get_status_display }}</span>
+          </a>
+        {% empty %}
+          <p class="dash-empty">Заказов пока нет</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="dash-panel">
+      <div class="dash-panel__head">
+        <h3>Заканчиваются на складе</h3>
+        <a href="{% url 'admin:shop_product_changelist' %}" class="dash-panel__link">Все товары →</a>
+      </div>
+      <div class="dash-panel__body">
+        {% for p in low_stock_products %}
+          <a href="{% url 'admin:shop_product_change' p.pk %}" class="dash-row">
+            {% if p.display_image %}
+              <img src="{{ p.display_image }}" class="dash-row__img" alt="" />
+            {% else %}
+              <div class="dash-row__img-placeholder">{{ p.category.icon }}</div>
+            {% endif %}
+            <div class="dash-row__main">
+              <strong>{{ p.name|truncatechars:42 }}</strong>
+              <small>{{ p.brand }} · {{ p.price|money }} сум</small>
+            </div>
+            <span class="dash-row__stock">{{ p.stock }} шт</span>
+          </a>
+        {% empty %}
+          <p class="dash-empty">Все товары в достатке</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<style>
+.dashboard-modern { max-width: 100%; padding: 0; }
+
+/* ===== WELCOME ===== */
+.dash-welcome {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 28px;
+  padding-bottom: 22px;
+  border-bottom: 1px solid #ece4d6;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.dash-welcome h1 {
+  color: #1c1b1a !important;
+  font-size: 24px !important;
+  font-weight: 800 !important;
+  margin: 0 0 4px !important;
+  letter-spacing: -0.02em;
+}
+.dash-welcome p { color: #75706a; margin: 0; font-size: 14px; }
+.dash-welcome__site {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #4f46e5 !important;
+  text-decoration: none !important;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1.5px solid #ece4d6;
+  border-radius: 10px;
+  transition: all 0.15s;
+}
+.dash-welcome__site:hover { border-color: #4f46e5; background: #f5f3ff; }
+.dash-welcome__site .arrow { font-size: 13px; }
+
+/* ===== BIG TILES (главная навигация) ===== */
+.dash-tiles {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+@media (max-width: 1100px) { .dash-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .dash-tiles { grid-template-columns: 1fr; } }
+.dash-tile {
+  background: #ffffff;
+  border: 1.5px solid #ece4d6;
+  border-radius: 16px;
+  padding: 22px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  text-decoration: none !important;
+  color: #1c1b1a !important;
+  transition: all 0.2s;
+  min-height: 170px;
+}
+.dash-tile:hover {
+  border-color: #4f46e5;
+  transform: translateY(-3px);
+  box-shadow: 0 14px 32px rgba(79, 70, 229, 0.16);
+}
+.dash-tile__icon {
+  font-size: 36px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 10px rgba(79, 70, 229, 0.18));
+}
+.dash-tile__main { display: flex; flex-direction: column; gap: 2px; flex: 1; }
+.dash-tile__num {
+  font-size: 36px;
+  font-weight: 800;
+  line-height: 1;
+  color: #1c1b1a;
+  letter-spacing: -0.02em;
+}
+.dash-tile__label {
+  font-size: 14px;
+  color: #75706a;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.dash-tile__dot {
+  background: #4f46e5;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 99px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.dash-tile__act {
+  font-size: 13px;
+  color: #4f46e5;
+  font-weight: 700;
+  margin-top: auto;
+}
+
+/* ===== QUICK BUTTONS ===== */
+.dash-quick {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+}
+.dash-quick__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffffff;
+  color: #1c1b1a !important;
+  border: 1.5px solid #ece4d6;
+  padding: 12px 20px;
+  border-radius: 11px;
+  font-weight: 700;
+  font-size: 14px;
+  text-decoration: none !important;
+  transition: all 0.15s;
+}
+.dash-quick__btn:hover { border-color: #4f46e5; background: #f5f3ff; color: #4f46e5 !important; }
+.dash-quick__btn span { font-size: 18px; font-weight: 800; line-height: 1; }
+.dash-quick__btn--primary {
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 60%, #0891b2 100%);
+  color: #fff !important;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.28);
+}
+.dash-quick__btn--primary:hover {
+  color: #fff !important;
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 60%, #0e7490 100%);
+  border-color: transparent;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 24px rgba(79, 70, 229, 0.42);
+}
+
+/* ===== SUMMARY STRIP ===== */
+.dash-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 26px;
+}
+@media (max-width: 800px) { .dash-summary { grid-template-columns: 1fr; } }
+.dash-summary__item {
+  background: #ffffff;
+  border: 1px solid #ece4d6;
+  border-radius: 12px;
+  padding: 14px 18px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.dash-summary__label { color: #75706a; font-size: 13px; font-weight: 600; }
+.dash-summary__value { font-size: 18px; font-weight: 800; color: #1c1b1a; }
+.dash-summary__value small { color: #75706a; font-weight: 600; font-size: 12px; margin-left: 2px; }
+.dash-summary__item--warn   .dash-summary__value { color: #d97706; }
+.dash-summary__item--danger .dash-summary__value { color: #dc2626; }
+
+/* ===== PANELS ===== */
+.dash-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+@media (max-width: 1024px) { .dash-grid-2 { grid-template-columns: 1fr; } }
+.dash-panel {
+  background: #ffffff;
+  border: 1px solid #ece4d6;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.dash-panel__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background: #fdfaf6;
+  border-bottom: 1px solid #ece4d6;
+}
+.dash-panel__head h3 {
+  margin: 0;
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  color: #1c1b1a !important;
+}
+.dash-panel__link {
+  font-size: 13px;
+  color: #4f46e5 !important;
+  text-decoration: none;
+  font-weight: 700;
+}
+.dash-panel__body { max-height: 380px; overflow-y: auto; }
+
+.dash-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #f5f0e8;
+  text-decoration: none !important;
+  color: #1c1b1a !important;
+  transition: background 0.1s;
+}
+.dash-row:hover { background: #f5f3ff; }
+.dash-row:last-child { border-bottom: none; }
+.dash-row__img,
+.dash-row__img-placeholder {
+  width: 42px; height: 42px;
+  border-radius: 10px;
+  object-fit: cover;
+  display: flex; align-items: center; justify-content: center;
+  background: #eef2ff;
+  font-size: 20px;
+  flex-shrink: 0;
+  border: 1px solid #ece4d6;
+}
+.dash-row__main { flex: 1; min-width: 0; }
+.dash-row__main strong { display: block; font-size: 14px; font-weight: 600; color: #1c1b1a; }
+.dash-row__main small  { color: #75706a; font-size: 12px; }
+.dash-row__price { font-weight: 800; color: #4f46e5; white-space: nowrap; }
+.dash-row__status {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  font-weight: 700;
+  white-space: nowrap;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.dash-row__status--new        { background: #eef2ff; color: #4338ca; }
+.dash-row__status--processing { background: #fef3c7; color: #b45309; }
+.dash-row__status--shipped    { background: #ccfbf1; color: #115e59; }
+.dash-row__status--delivered  { background: #dcfce7; color: #166534; }
+.dash-row__stock { font-size: 13px; font-weight: 800; color: #d97706; white-space: nowrap; }
+.dash-empty { padding: 28px 20px; color: #75706a; text-align: center; font-size: 14px; }
+</style>

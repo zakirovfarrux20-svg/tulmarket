@@ -1,0 +1,66 @@
+{% extends 'manage/_base.html' %}
+
+{% block title %}Категории{% endblock %}
+{% block page_title %}Категории{% endblock %}
+
+{% block content %}
+<div class="mtoolbar">
+    <div></div>
+    <a href="{% url 'shop:manage_category_add' %}" class="mbtn mbtn--primary">➕ Добавить категорию</a>
+</div>
+
+<div class="mtable">
+    <table>
+        <thead>
+            <tr><th></th><th>Название</th><th>URL</th><th>Товаров</th><th></th></tr>
+        </thead>
+        <tbody>
+            {% for c in categories %}
+                {% with preview=c.products.first %}
+                <tr>
+                    <td style="width:60px">
+                        {% if preview and preview.display_image %}
+                            <img src="{{ preview.display_image }}" alt="{{ c.name }}" class="cat-thumb">
+                        {% else %}
+                            <div class="cat-icon">{{ c.icon }}</div>
+                        {% endif %}
+                    </td>
+                    <td><a href="{% url 'shop:manage_category_edit' c.pk %}" class="mlink">{{ c.name }}</a></td>
+                    <td><code style="color:var(--muted);font-size:12px">{{ c.slug }}</code></td>
+                    <td>{{ c.products.count }}</td>
+                    <td>
+                        <a href="{% url 'shop:manage_category_edit' c.pk %}" class="mbtn-sm">Изменить</a>
+                        <a href="{% url 'shop:manage_category_delete' c.pk %}" class="mbtn-sm mbtn-sm--danger">Удалить</a>
+                    </td>
+                </tr>
+                {% endwith %}
+            {% empty %}
+                <tr><td colspan="5" class="mempty">Категорий пока нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.cat-thumb,
+.cat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 11px;
+    border: 1px solid #ece4d6;
+    box-shadow: 0 2px 6px rgba(28, 27, 26, 0.06);
+    display: block;
+}
+.cat-thumb {
+    object-fit: cover;
+    background: #fdfaf6;
+}
+.cat-icon {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, #f5f3ff 0%, #eef2ff 100%);
+    font-size: 22px;
+    line-height: 1;
+}
+</style>
+{% endblock %}

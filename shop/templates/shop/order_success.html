@@ -1,0 +1,20 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}Заказ оформлен — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="success">
+        <div class="success__icon">✅</div>
+        <h1>Спасибо за заказ!</h1>
+        <p>Ваш заказ <b>№{{ order.id }}</b> принят в обработку. Мы свяжемся с вами в течение часа для подтверждения.</p>
+        <div class="success__details">
+            <div><b>ФИО:</b> {{ order.full_name }}</div>
+            <div><b>Телефон:</b> {{ order.phone }}</div>
+            <div><b>Сумма:</b> {{ order.total|money }} сум</div>
+        </div>
+        <a href="{% url 'shop:home' %}" class="btn btn--primary">На главную</a>
+    </div>
+</div>
+{% endblock %}

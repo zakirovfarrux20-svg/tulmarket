@@ -1,0 +1,23 @@
+{% extends 'manage/_base.html' %}
+
+{% block title %}Удалить{% endblock %}
+{% block page_title %}Подтверждение удаления{% endblock %}
+
+{% block content %}
+<div class="mform__grid" style="max-width:600px;margin:0 auto">
+    <div class="mform__main">
+        <section class="mcard">
+            <h3 class="mcard__title">⚠️ Вы уверены?</h3>
+            <p style="padding:20px;font-size:15px;line-height:1.6">
+                Вы собираетесь удалить {{ object_type }}: <b>{{ object }}</b>.<br>
+                Это действие нельзя отменить.
+            </p>
+            <form method="post" style="padding:0 20px 20px;display:flex;gap:10px">
+                {% csrf_token %}
+                <button type="submit" class="mbtn mbtn--danger mbtn--big">🗑 Да, удалить</button>
+                <a href="{{ back_url }}" class="mbtn mbtn--ghost">Отмена</a>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}

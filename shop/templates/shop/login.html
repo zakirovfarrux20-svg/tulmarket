@@ -1,0 +1,11 @@
+{% extends 'shop/_auth_layout.html' %}
+
+{% block title %}Вход — TulMarket{% endblock %}
+{% block auth_icon %}👋{% endblock %}
+{% block auth_title %}С возвращением{% endblock %}
+{% block auth_subtitle %}Войдите в свой аккаунт TulMarket{% endblock %}
+{% block auth_submit %}Войти{% endblock %}
+
+{% block auth_footer %}
+    Нет аккаунта? <a href="{% url 'shop:signup' %}" class="auth__link">Зарегистрироваться →</a>
+{% endblock %}

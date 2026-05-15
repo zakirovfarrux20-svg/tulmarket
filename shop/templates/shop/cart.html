@@ -1,0 +1,65 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}Корзина — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">🛒 Корзина</h1>
+
+    {% if cart|length %}
+        <div class="cart">
+            <div class="cart__items">
+                {% for item in cart %}
+                    <div class="cart-item">
+                        <a href="{{ item.product.get_absolute_url }}" class="cart-item__media">
+                            {% if item.product.display_image %}
+                                <img src="{{ item.product.display_image }}" alt="{{ item.product.name }}">
+                            {% else %}
+                                <div class="card__placeholder">{{ item.product.category.icon }}</div>
+                            {% endif %}
+                        </a>
+                        <div class="cart-item__info">
+                            <div class="cart-item__brand">{{ item.product.brand }} · <span style="font-weight:700;font-family:monospace;letter-spacing:.04em">{{ item.product.sku }}</span></div>
+                            <a href="{{ item.product.get_absolute_url }}" class="cart-item__title">{{ item.product.name }}</a>
+                            <div class="cart-item__price">{{ item.price|money }} сум</div>
+                        </div>
+                        <form action="{% url 'shop:cart_add' item.product.id %}" method="post" class="cart-item__qty qty-stepper" data-max="{{ item.product.stock }}">
+                            {% csrf_token %}
+                            <input type="hidden" name="rent_days" value="{{ item.rent_days }}">
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:'-1' }}" class="qty-stepper__btn" {% if item.quantity <= 1 %}disabled{% endif %} aria-label="Уменьшить">−</button>
+                            <span class="qty-stepper__value">{{ item.quantity }}</span>
+                            <button type="submit" name="quantity" value="{{ item.quantity|add:'1' }}" class="qty-stepper__btn" {% if item.quantity >= item.product.stock %}disabled{% endif %} aria-label="Увеличить">+</button>
+                            <input type="hidden" name="override" value="True">
+                        </form>
+                        <div class="cart-item__total">{{ item.total_price|money }} сум</div>
+                        <a href="{% url 'shop:cart_remove' item.product.id %}" class="cart-item__remove" aria-label="Удалить">✕</a>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <aside class="cart__summary">
+                <h3>Итого</h3>
+                <div class="summary-row"><span>Позиций</span><span>{{ cart|length }} шт.</span></div>
+                <div class="summary-row"><span>Доставка</span><span class="summary-free">Бесплатно</span></div>
+                <div class="summary-row summary-row--total">
+                    <span>К оплате</span>
+                    <span class="summary-total">
+                        <b>{{ cart.get_total_price|money }}</b>
+                        <small>сум</small>
+                    </span>
+                </div>
+                <a href="{% url 'shop:checkout' %}" class="btn btn--primary btn--big btn--full">Оформить заказ →</a>
+                <a href="{% url 'shop:catalog' %}" class="btn btn--ghost btn--full">Продолжить покупки</a>
+            </aside>
+        </div>
+    {% else %}
+        <div class="empty">
+            <div class="empty__icon">🛒</div>
+            <h3>Корзина пуста</h3>
+            <p>Добавьте товары, чтобы оформить заказ</p>
+            <a href="{% url 'shop:catalog' %}" class="btn btn--primary">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

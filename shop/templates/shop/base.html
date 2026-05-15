@@ -1,0 +1,357 @@
+{% load static shop_extras %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}TulMarket — Магазин инструмента в Ташкенте{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+    <script>
+        // Show preloader only on first visit per session
+        if (!sessionStorage.getItem('sh_loaded')) {
+            document.documentElement.classList.add('sh-loading');
+        }
+    </script>
+</head>
+<body>
+    <div class="sh-preloader" id="shPreloader">
+        <div class="sh-preloader__inner">
+            <div class="sh-preloader__logo">
+                <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="20" cy="20" r="3.4" fill="#fff"/>
+                    <circle cx="20" cy="20" r="8.5" stroke="#fff" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="3 4" opacity="0.85"/>
+                    <circle cx="20" cy="20" r="14" stroke="#fff" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="2 5" opacity="0.55"/>
+                    <circle cx="32" cy="11" r="2.6" fill="#fff"/>
+                    <circle cx="8"  cy="11" r="2.2" fill="#fff" opacity="0.9"/>
+                    <circle cx="11" cy="31" r="2"   fill="#fff" opacity="0.8"/>
+                </svg>
+            </div>
+            <div class="sh-preloader__name">Tul<span>Market</span></div>
+            <div class="sh-preloader__bar"><div class="sh-preloader__fill"></div></div>
+        </div>
+    </div>
+    <script>
+        (function(){
+            if (!document.documentElement.classList.contains('sh-loading')) {
+                document.getElementById('shPreloader').style.display = 'none';
+                return;
+            }
+            setTimeout(function(){
+                document.documentElement.classList.remove('sh-loading');
+                document.getElementById('shPreloader').classList.add('sh-preloader--done');
+                sessionStorage.setItem('sh_loaded', '1');
+                setTimeout(function(){
+                    var el = document.getElementById('shPreloader');
+                    if (el) el.remove();
+                }, 600);
+            }, 1000);
+        })();
+    </script>
+    <header class="header">
+        <div class="container header__inner">
+            <button type="button" class="catalog-btn" onclick="document.body.classList.toggle('catalog-open')">
+                <span class="catalog-btn__icon">
+                    <span></span><span></span><span></span>
+                </span>
+                <span>Каталог</span>
+            </button>
+
+            <form action="{% url 'shop:catalog' %}" method="get" class="search">
+                <input type="text" name="q" placeholder="Поиск инструмента..." class="search__input" value="{{ request.GET.q }}">
+                <button type="submit" class="search__btn">🔍</button>
+            </form>
+
+            <nav class="nav">
+                <div class="user-menu">
+                    <button type="button" class="nav__link nav__user" onclick="event.stopPropagation();document.body.classList.toggle('user-open');document.body.classList.remove('catalog-open');">
+                        {% if user.is_authenticated %}
+                            <span class="nav__user-avatar">{{ user.first_name.0|default:user.username.0|upper }}</span>
+                            <span class="nav__user-name">{{ user.first_name|default:user.username }}</span>
+                        {% else %}
+                            <span class="nav__user-avatar nav__user-avatar--guest">👤</span>
+                            <span class="nav__user-name">Войти</span>
+                        {% endif %}
+                        <span class="nav__user-chevron">▾</span>
+                    </button>
+
+                    <div class="user-dropdown" onclick="event.stopPropagation()">
+                        {% if user.is_authenticated %}
+                            <div class="user-dropdown__head">
+                                <div class="user-dropdown__avatar">{{ user.first_name.0|default:user.username.0|upper }}</div>
+                                <div>
+                                    <div class="user-dropdown__name">{{ user.get_full_name|default:user.username }}</div>
+                                    <div class="user-dropdown__email">{{ user.email|default:user.username }}</div>
+                                </div>
+                            </div>
+                            <div class="user-dropdown__list">
+                                <a href="{% url 'shop:profile' %}" class="user-dropdown__item">
+                                    <span>👤</span> Личный кабинет
+                                </a>
+                                <a href="{% url 'shop:profile' %}" class="user-dropdown__item">
+                                    <span>📦</span> Мои заказы
+                                </a>
+                                {% if user.is_staff %}
+                                <a href="{% url 'shop:manage_dashboard' %}" class="user-dropdown__item">
+                                    <span>⚙️</span> Админ-панель
+                                </a>
+                                {% endif %}
+                                <div class="user-dropdown__divider"></div>
+                                <a href="{% url 'shop:logout' %}" class="user-dropdown__item user-dropdown__item--danger">
+                                    <span>🚪</span> Выйти
+                                </a>
+                            </div>
+                        {% else %}
+                            <div class="user-dropdown__welcome">
+                                <div class="user-dropdown__welcome-icon">⚡</div>
+                                <div class="user-dropdown__welcome-title">Добро пожаловать!</div>
+                                <div class="user-dropdown__welcome-text">Войдите или зарегистрируйтесь, чтобы отслеживать заказы и копить бонусы</div>
+                            </div>
+                            <div class="user-dropdown__actions">
+                                <a href="{% url 'shop:login' %}" class="btn btn--primary btn--full">Войти</a>
+                                <a href="{% url 'shop:signup' %}" class="btn btn--ghost btn--full">Зарегистрироваться</a>
+                            </div>
+                            <div class="user-dropdown__divider"></div>
+                            <div class="user-dropdown__list">
+                                <a href="{% url 'shop:catalog' %}" class="user-dropdown__item">
+                                    <span>🛍️</span> Перейти в каталог
+                                </a>
+                                <a href="{% url 'shop:cart_detail' %}" class="user-dropdown__item">
+                                    <span>🛒</span> Моя корзина
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+                <a href="{% url 'shop:wishlist' %}" class="nav__link nav__wish" aria-label="Избранное">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="22" height="22"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                    <span class="nav__wish-count" style="{% if not wishlist_count %}display:none;{% endif %}">{{ wishlist_count }}</span>
+                </a>
+                {% if user.is_authenticated %}
+                <a href="{% url 'shop:profile' %}" class="nav__link nav__orders" title="Мои заказы">
+                    <span class="nav__orders-icon">📦</span>
+                    <span class="nav__orders-label">Заказы</span>
+                </a>
+                {% endif %}
+                <a href="{% url 'shop:cart_detail' %}" class="nav__link nav__cart">
+                    <span class="nav__cart-icon">🛒</span>
+                    <span class="nav__cart-label">Корзина</span>
+                    {% if cart|length %}<span class="nav__cart-count">{{ cart|length }}</span>{% endif %}
+                </a>
+            </nav>
+        </div>
+
+        <div class="catalog-mega">
+            <nav class="catalog-mega__sidebar">
+                {% for cat in all_categories %}
+                    {% with preview=cat.products.first %}
+                    <a href="{% url 'shop:category' cat.slug %}" class="cat-row{% if category and category.slug == cat.slug %} is-active{% endif %}">
+                        {% if preview and preview.display_image %}
+                            <img src="{{ preview.display_image }}" alt="{{ cat.name }}" class="cat-row__thumb">
+                        {% else %}
+                            <span class="cat-row__icon">{{ cat.icon }}</span>
+                        {% endif %}
+                        <span class="cat-row__name">{{ cat.name }}</span>
+                        <span class="cat-row__arrow">›</span>
+                    </a>
+                    {% endwith %}
+                {% endfor %}
+            </nav>
+        </div>
+    </header>
+    <div class="catalog-overlay" onclick="document.body.classList.remove('catalog-open')"></div>
+
+    {% if request.resolver_match.url_name != 'home' %}
+    <div class="container">
+        <a href="javascript:history.back()" class="back-btn">
+            <span class="back-btn__arrow">←</span>
+            <span>Назад</span>
+        </a>
+    </div>
+    {% endif %}
+
+    {% if messages %}
+        <div class="container">
+            {% for message in messages %}
+                <div class="alert alert--{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="main">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="container footer__inner">
+            <div class="footer__col footer__col--brand">
+                <p class="footer__text">Прокат профессионального инструмента в Ташкенте. Bosch, Makita, DeWalt, Stihl, Husqvarna — на час, на день, на неделю.</p>
+                <div class="footer__social">
+                    <a href="https://t.me/Kingmastef" target="_blank" rel="noopener" class="social-link social-link--tg" aria-label="Telegram" title="Telegram">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                    </a>
+                    <a href="https://www.instagram.com/zakirov5605/" target="_blank" rel="noopener" class="social-link social-link--ig" aria-label="Instagram" title="Instagram">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    </a>
+                    <a href="https://www.facebook.com/profile.php?id=100078842816629&locale=ru_RU" target="_blank" rel="noopener" class="social-link social-link--fb" aria-label="Facebook" title="Facebook">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.84 3.44 8.87 8 9.8V15H8v-3h2V9.5C10 7.57 11.57 6 13.5 6H16v3h-2c-.55 0-1 .45-1 1v2h3v3h-3v6.95c5.05-.5 9-4.76 9-9.95z"/></svg>
+                    </a>
+                </div>
+                <div class="footer__pay">
+                    <span class="pay-badge">💳 UZCARD</span>
+                    <span class="pay-badge">💳 HUMO</span>
+                    <span class="pay-badge">💳 VISA</span>
+                    <span class="pay-badge">💵 Наличные</span>
+                </div>
+            </div>
+
+            <div class="footer__col">
+                <h4>Каталог</h4>
+                {% for cat in all_categories %}
+                    <a href="{% url 'shop:category' cat.slug %}" class="footer__link">{{ cat.icon }} {{ cat.name }}</a>
+                {% endfor %}
+            </div>
+
+            <div class="footer__col">
+                <h4>Покупателям</h4>
+                <a href="{% url 'shop:catalog' %}" class="footer__link">Весь каталог</a>
+                <a href="{% url 'shop:info_page' 'delivery' %}" class="footer__link">Доставка и оплата</a>
+                <a href="{% url 'shop:info_page' 'warranty' %}" class="footer__link">Гарантия 12 мес.</a>
+                <a href="{% url 'shop:info_page' 'returns' %}" class="footer__link">Возврат товара</a>
+                <a href="{% url 'shop:info_page' 'rental' %}" class="footer__link">Условия покупки</a>
+                <a href="{% url 'shop:info_page' 'installation' %}" class="footer__link">Доставка и инструктаж</a>
+                <a href="{% url 'shop:info_page' 'faq' %}" class="footer__link">Часто задаваемые вопросы</a>
+                <a href="{% url 'shop:info_page' 'loyalty' %}" class="footer__link">Бонусная программа</a>
+            </div>
+
+            <div class="footer__col">
+                <h4>Контакты</h4>
+                <div class="footer__contact">
+                    <span class="footer__contact-icon footer__contact-icon--tg">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+                    </span>
+                    <div>
+                        <a href="https://t.me/Kingmastef" target="_blank" rel="noopener" class="footer__phone">@Kingmastef</a>
+                        <div class="footer__hint">Напишите в Telegram</div>
+                    </div>
+                </div>
+                <div class="footer__contact">
+                    <span class="footer__contact-icon footer__contact-icon--mail">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    </span>
+                    <div>
+                        <a href="mailto:zakirovfarrux20@gmail.com" class="footer__phone">zakirovfarrux20@gmail.com</a>
+                        <div class="footer__hint">Ответим в течение часа</div>
+                    </div>
+                </div>
+                <div class="footer__contact">
+                    <span class="footer__contact-icon footer__contact-icon--ig">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                    </span>
+                    <div>
+                        <a href="https://www.instagram.com/zakirov5605/" target="_blank" rel="noopener" class="footer__phone">@zakirov5605</a>
+                        <div class="footer__hint">Instagram</div>
+                    </div>
+                </div>
+                <div class="footer__contact">
+                    <span class="footer__contact-icon footer__contact-icon--pin">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
+                    <div>
+                        <span class="footer__phone">г. Ташкент</span>
+                        <div class="footer__hint">ул. Амира Темура, 15<br>3 этаж, офис 304</div>
+                    </div>
+                </div>
+                <div class="footer__contact">
+                    <span class="footer__contact-icon footer__contact-icon--clock">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <div>
+                        <span class="footer__phone">Режим работы</span>
+                        <div class="footer__hint">Пн-Сб: 9:00 — 20:00<br>Вс: 10:00 — 18:00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="footer__bottom">
+            <div class="container footer__bottom-inner">
+                <span>© 2024–2026 TulMarket. Все права защищены.</span>
+                <div class="footer__legal">
+                    <a href="{% url 'shop:info_page' 'privacy' %}">Политика конфиденциальности</a>
+                    <a href="{% url 'shop:info_page' 'offer' %}">Договор оферты</a>
+                    <a href="{% url 'shop:info_page' 'rules' %}">Правила магазина</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <div class="fab" id="fabContacts">
+        <a href="https://wa.me/998901234567" target="_blank" rel="noopener" class="fab__item fab__item--wa" aria-label="WhatsApp">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4l-2.4-1.2c-.2-.1-.5-.1-.7.1l-1.3 1.1c-.2.2-.5.2-.7.1-1.5-.8-2.7-2-3.5-3.5-.1-.2-.1-.5.1-.7l1.1-1.3c.2-.2.2-.5.1-.7L9 5.9c-.2-.4-.6-.5-1-.4-1.4.4-2.4 1.6-2.4 3.1 0 5 4 9 9 9 1.5 0 2.7-1 3.1-2.4.1-.4-.1-.8-.2-1-.1-.1-.1-.1 0 .2zM12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.6 0 12 0z"/></svg>
+            <span class="fab__tip">WhatsApp</span>
+        </a>
+        <a href="https://t.me/Kingmastef" target="_blank" rel="noopener" class="fab__item fab__item--tg" aria-label="Telegram">
+            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            <span class="fab__tip">Telegram</span>
+        </a>
+        <button type="button" class="fab__main" aria-label="Связаться">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" class="fab__main-open"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" class="fab__main-close"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+    </div>
+
+    <script>
+        document.addEventListener('click', function() {
+            document.body.classList.remove('user-open');
+        });
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.body.classList.remove('user-open');
+                document.body.classList.remove('catalog-open');
+                document.getElementById('fabContacts')?.classList.remove('is-open');
+            }
+        });
+        (function(){
+            var fab = document.getElementById('fabContacts');
+            if (!fab) return;
+            fab.querySelector('.fab__main').addEventListener('click', function(e){
+                e.stopPropagation();
+                fab.classList.toggle('is-open');
+            });
+            document.addEventListener('click', function(e){
+                if (!fab.contains(e.target)) fab.classList.remove('is-open');
+            });
+        })();
+
+        // Wishlist heart toggle (event delegation)
+        function getCookie(name){
+            var v = '; ' + document.cookie;
+            var p = v.split('; ' + name + '=');
+            return p.length === 2 ? p.pop().split(';').shift() : '';
+        }
+        document.addEventListener('click', function(e){
+            var btn = e.target.closest('.pcard__heart');
+            if (!btn) return;
+            e.preventDefault();
+            e.stopPropagation();
+            var url = btn.dataset.toggleUrl;
+            if (!url) return;
+            fetch(url, {
+                method: 'POST',
+                headers: {
+                    'X-CSRFToken': getCookie('csrftoken'),
+                    'X-Requested-With': 'XMLHttpRequest',
+                }
+            }).then(function(r){ return r.json(); }).then(function(d){
+                btn.classList.toggle('is-active', d.added);
+                document.querySelectorAll('.nav__wish-count').forEach(function(el){
+                    el.textContent = d.count;
+                    el.style.display = d.count ? 'grid' : 'none';
+                });
+            }).catch(function(){});
+        });
+    </script>
+</body>
+</html>

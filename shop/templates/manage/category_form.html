@@ -1,0 +1,42 @@
+{% extends 'manage/_base.html' %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Новая категория{% endif %}{% endblock %}
+{% block page_title %}{% if category %}Редактировать категорию{% else %}Новая категория{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="mform">
+    {% csrf_token %}
+    <div class="mform__grid">
+        <div class="mform__main">
+            <section class="mcard">
+                <h3 class="mcard__title">📁 Категория</h3>
+                <div class="mrow2">
+                    <label class="mfield">
+                        <span class="mfield__label">Название *</span>
+                        <input type="text" name="name" required class="minput" value="{{ category.name|default:'' }}" placeholder="Перфораторы">
+                    </label>
+                    <label class="mfield" style="max-width:160px">
+                        <span class="mfield__label">Иконка (эмодзи)</span>
+                        <input type="text" name="icon" class="minput" value="{{ category.icon|default:'🔧' }}" placeholder="⚒️" maxlength="4">
+                    </label>
+                </div>
+                <label class="mfield">
+                    <span class="mfield__label">URL (slug)</span>
+                    <input type="text" name="slug" class="minput" value="{{ category.slug|default:'' }}" placeholder="perforators">
+                    <small class="mfield__hint">Если пусто — сгенерируется из названия.</small>
+                </label>
+            </section>
+        </div>
+        <aside class="mform__side">
+            <div class="msave">
+                <button type="submit" class="mbtn mbtn--primary mbtn--big">💾 Сохранить</button>
+                <a href="{% url 'shop:manage_categories' %}" class="mbtn mbtn--ghost">Отмена</a>
+                {% if category %}
+                    <hr class="msep">
+                    <a href="{% url 'shop:manage_category_delete' category.pk %}" class="mbtn mbtn--danger">🗑 Удалить</a>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</form>
+{% endblock %}

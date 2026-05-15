@@ -1,0 +1,53 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}Оформление заказа — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">Оформление заказа</h1>
+
+    <form method="post" class="checkout">
+        {% csrf_token %}
+        <div class="checkout__form">
+            <h3>Контактные данные</h3>
+            {% for field in form %}
+                <div class="field">
+                    <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                    {{ field }}
+                    {% if field.errors %}<div class="field__error">{{ field.errors.0 }}</div>{% endif %}
+                </div>
+            {% endfor %}
+            <button type="submit" class="btn btn--primary btn--big btn--full">Подтвердить заказ</button>
+        </div>
+
+        <aside class="checkout__summary">
+            <h3>Ваш заказ</h3>
+            <div class="checkout-items">
+                {% for item in cart %}
+                    <div class="checkout-item">
+                        <div class="checkout-item__media">
+                            {% if item.product.display_image %}
+                                <img src="{{ item.product.display_image }}" alt="">
+                            {% else %}
+                                <span>{{ item.product.category.icon }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="checkout-item__info">
+                            <div class="checkout-item__name">{{ item.product.name }}</div>
+                            <div class="checkout-item__qty">{{ item.price|money }} сум × {{ item.quantity }} шт.</div>
+                        </div>
+                        <div class="checkout-item__total">{{ item.total_price|money }}</div>
+                    </div>
+                {% endfor %}
+            </div>
+            <div class="summary-row"><span>Позиций</span><span>{{ cart|length }} шт.</span></div>
+            <div class="summary-row"><span>Доставка</span><span class="summary-free">Бесплатно</span></div>
+            <div class="summary-row summary-row--total">
+                <span>К оплате</span>
+                <span class="summary-total"><b>{{ cart.get_total_price|money }}</b><small>сум</small></span>
+            </div>
+        </aside>
+    </form>
+</div>
+{% endblock %}

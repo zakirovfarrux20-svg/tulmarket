@@ -1,0 +1,97 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{{ title }} | TulMarket Admin{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<script>
+    (function() {
+        var saved = localStorage.getItem('smarthub-admin-theme') || 'light';
+        document.documentElement.setAttribute('data-theme', saved);
+    })();
+    function toggleAdminTheme() {
+        var html = document.documentElement;
+        var current = html.getAttribute('data-theme') || 'light';
+        var next = current === 'dark' ? 'light' : 'dark';
+        html.setAttribute('data-theme', next);
+        localStorage.setItem('smarthub-admin-theme', next);
+        var btn = document.getElementById('theme-toggle');
+        if (btn) btn.textContent = next === 'dark' ? '☀️ Светлая' : '🌙 Тёмная';
+    }
+
+    var SIDEBAR_HTML = `
+<aside class="sidebar" id="sh-sidebar">
+  <a href="/admin/" class="sidebar__link" data-match="^/admin/?$">
+    <span class="sidebar__icon">📊</span>
+    <span>Главная</span>
+  </a>
+
+  <div class="sidebar__group">
+    <div class="sidebar__title">Магазин</div>
+    <a href="/admin/shop/order/" class="sidebar__link" data-match="^/admin/shop/order"><span class="sidebar__icon">🛒</span><span>Заказы</span></a>
+    <a href="/admin/shop/product/" class="sidebar__link" data-match="^/admin/shop/product"><span class="sidebar__icon">🛍️</span><span>Товары</span></a>
+    <a href="/admin/shop/category/" class="sidebar__link" data-match="^/admin/shop/category"><span class="sidebar__icon">📁</span><span>Категории</span></a>
+  </div>
+
+  <div class="sidebar__group">
+    <div class="sidebar__title">Быстро</div>
+    <a href="/admin/shop/product/add/" class="sidebar__link"><span class="sidebar__icon">➕</span><span>Добавить товар</span></a>
+    <a href="/admin/shop/category/add/" class="sidebar__link"><span class="sidebar__icon">➕</span><span>Добавить категорию</span></a>
+  </div>
+
+  <div class="sidebar__group">
+    <div class="sidebar__title">Пользователи</div>
+    <a href="/admin/auth/user/" class="sidebar__link" data-match="^/admin/auth/user"><span class="sidebar__icon">👤</span><span>Пользователи</span></a>
+    <a href="/admin/auth/group/" class="sidebar__link" data-match="^/admin/auth/group"><span class="sidebar__icon">👥</span><span>Группы</span></a>
+  </div>
+
+  <div class="sidebar__group">
+    <div class="sidebar__title">Прочее</div>
+    <a href="/" class="sidebar__link"><span class="sidebar__icon">🌐</span><span>Открыть сайт</span></a>
+    <a href="/admin/logout/" class="sidebar__link"><span class="sidebar__icon">🚪</span><span>Выйти</span></a>
+  </div>
+</aside>`;
+
+    document.addEventListener('DOMContentLoaded', function() {
+        var btn = document.getElementById('theme-toggle');
+        if (btn) {
+            var cur = document.documentElement.getAttribute('data-theme') || 'light';
+            btn.textContent = cur === 'dark' ? '☀️ Светлая' : '🌙 Тёмная';
+        }
+        var container = document.getElementById('container');
+        if (container && !document.getElementById('sh-sidebar')) {
+            container.insertAdjacentHTML('afterbegin', SIDEBAR_HTML);
+            document.body.classList.add('has-sh-sidebar');
+            var path = window.location.pathname;
+            document.querySelectorAll('#sh-sidebar .sidebar__link[data-match]').forEach(function(l) {
+                if (new RegExp(l.dataset.match).test(path)) l.classList.add('active');
+            });
+        }
+    });
+</script>
+{% endblock %}
+
+{% block extrastyle %}
+{{ block.super }}
+<link rel="stylesheet" href="{% static 'css/admin.css' %}">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+    <a href="{% url 'admin:index' %}">TulMarket</a>
+</h1>
+{% endblock %}
+
+{% block usertools %}
+{% if has_permission %}
+<div id="user-tools">
+    <a href="/" class="user-link-pill">На сайт</a>
+    <button type="button" id="theme-toggle" class="theme-toggle-btn" onclick="toggleAdminTheme()">☀️ Светлая</button>
+    <div class="user-pill"><span>👤</span> {{ user.username }}</div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

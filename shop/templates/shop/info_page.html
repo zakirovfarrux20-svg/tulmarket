@@ -1,0 +1,41 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ page.title }} — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="breadcrumbs">
+        <a href="{% url 'shop:home' %}">Главная</a> /
+        <span>{{ page.title }}</span>
+    </div>
+
+    <article class="info-page">
+        <header class="info-page__head">
+            <div class="info-page__icon">{{ page.icon }}</div>
+            <h1 class="info-page__title">{{ page.title }}</h1>
+        </header>
+
+        <div class="info-page__body">
+            {% for section_title, points in page.sections %}
+                <section class="info-section">
+                    <h2 class="info-section__title">{{ section_title }}</h2>
+                    <ul class="info-section__list">
+                        {% for p in points %}
+                            <li>{{ p }}</li>
+                        {% endfor %}
+                    </ul>
+                </section>
+            {% endfor %}
+        </div>
+
+        <div class="info-page__cta">
+            <p>Остались вопросы?</p>
+            <div class="info-page__cta-buttons">
+                <a href="https://t.me/Kingmastef" target="_blank" rel="noopener" class="btn btn--primary">💬 Telegram</a>
+                <a href="mailto:zakirovfarrux20@gmail.com" class="btn btn--ghost">📧 Email</a>
+                <a href="{% url 'shop:catalog' %}" class="btn btn--ghost">🛍 В каталог</a>
+            </div>
+        </div>
+    </article>
+</div>
+{% endblock %}

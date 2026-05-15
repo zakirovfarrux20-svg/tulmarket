@@ -1,0 +1,33 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<div class="container">
+    <div class="auth">
+        <div class="auth__card">
+            <div class="auth__icon">{% block auth_icon %}🔐{% endblock %}</div>
+            <h1 class="auth__title">{% block auth_title %}{% endblock %}</h1>
+            <p class="auth__subtitle">{% block auth_subtitle %}{% endblock %}</p>
+
+            <form method="post" class="auth__form">
+                {% csrf_token %}
+                {% if form.non_field_errors %}
+                    <div class="alert alert--error">{{ form.non_field_errors.0 }}</div>
+                {% endif %}
+                {% for field in form %}
+                    <div class="field">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        {% if field.help_text %}<div class="field__hint">{{ field.help_text|safe }}</div>{% endif %}
+                        {% if field.errors %}<div class="field__error">{{ field.errors.0 }}</div>{% endif %}
+                    </div>
+                {% endfor %}
+                <button type="submit" class="btn btn--primary btn--big btn--full">{% block auth_submit %}Отправить{% endblock %}</button>
+            </form>
+
+            <div class="auth__footer">
+                {% block auth_footer %}{% endblock %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

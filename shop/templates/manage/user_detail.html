@@ -1,0 +1,105 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}{% if u %}{{ u.username }}{% else %}Новый пользователь{% endif %}{% endblock %}
+{% block page_title %}{% if u %}Пользователь — {{ u.username }}{% else %}Новый пользователь{% endif %}{% endblock %}
+
+{% block content %}
+<form method="post" class="mform__grid">
+    {% csrf_token %}
+
+    <div class="mform__main">
+
+        <div class="mcard">
+            <div class="mcard__title">Основные данные</div>
+
+            <div class="mfield">
+                <label class="mfield__label" for="id_username">Логин *</label>
+                <input id="id_username" type="text" name="username" value="{{ u.username|default:'' }}" class="minput" required>
+                <div class="mfield__hint">Используется при входе в систему.</div>
+            </div>
+
+            <div class="mrow2">
+                <div class="mfield">
+                    <label class="mfield__label" for="id_first_name">Имя</label>
+                    <input id="id_first_name" type="text" name="first_name" value="{{ u.first_name|default:'' }}" class="minput">
+                </div>
+                <div class="mfield">
+                    <label class="mfield__label" for="id_last_name">Фамилия</label>
+                    <input id="id_last_name" type="text" name="last_name" value="{{ u.last_name|default:'' }}" class="minput">
+                </div>
+            </div>
+
+            <div class="mfield">
+                <label class="mfield__label" for="id_email">Email</label>
+                <input id="id_email" type="email" name="email" value="{{ u.email|default:'' }}" class="minput">
+            </div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__title">{% if u %}Сменить пароль{% else %}Пароль *{% endif %}</div>
+            <div class="mfield">
+                <label class="mfield__label" for="id_new_password">{% if u %}Новый пароль{% else %}Пароль{% endif %}</label>
+                <input id="id_new_password" type="text" name="new_password" class="minput" placeholder="{% if u %}Оставьте пустым, чтобы не менять{% else %}Минимум 4 символа{% endif %}" {% if not u %}required minlength="4"{% endif %}>
+                <div class="mfield__hint">
+                    {% if u %}Django хранит пароли в зашифрованном виде — старый пароль восстановить нельзя, можно только задать новый.{% else %}Запишите пароль, он показан только при создании.{% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="mcard">
+            <div class="mcard__title">Права и статус</div>
+            <div class="mchecks">
+                <label class="mcheck">
+                    <input type="checkbox" name="is_active" {% if u.is_active or not u %}checked{% endif %}>
+                    <span>Активен (может входить)</span>
+                </label>
+                <label class="mcheck">
+                    <input type="checkbox" name="is_staff" {% if u.is_staff or as_staff_default %}checked{% endif %}>
+                    <span>Сотрудник (доступ к админке)</span>
+                </label>
+            </div>
+        </div>
+
+        {% if u and orders %}
+        <div class="mcard">
+            <div class="mcard__title">Последние заказы пользователя</div>
+            <div style="padding: 0 !important; margin: -16px -20px 0;">
+                {% for o in orders %}
+                    <a href="{% url 'shop:manage_order_detail' o.pk %}" class="mrow">
+                        <div class="mrow__main">
+                            <strong>#{{ o.pk }} — {{ o.full_name }}</strong>
+                            <small>{{ o.phone }} · {{ o.created_at|date:'d.m.Y H:i' }}</small>
+                        </div>
+                        <div class="mrow__price">{{ o.total|money }} сум</div>
+                        <span class="mstatus mstatus--{{ o.status }}">{{ o.get_status_display }}</span>
+                    </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <aside class="mform__side">
+        <div class="msave">
+            <button class="mbtn mbtn--primary mbtn--big" name="action" value="save" type="submit">
+                {% if u %}💾 Сохранить{% else %}＋ Создать{% endif %}
+            </button>
+            <a href="{% url 'shop:manage_users' %}" class="mbtn">Отмена</a>
+            {% if u %}
+                <hr class="msep">
+                {% if u.is_superuser %}
+                    <div class="mfield__hint" style="text-align: center; color: var(--muted);">Супер-админ. Сначала снимите этот флаг через Django admin, чтобы удалить.</div>
+                {% else %}
+                    <button class="mbtn mbtn--danger" name="action" value="delete" type="submit" onclick="return confirm('Удалить пользователя {{ u.username }}? Это действие нельзя отменить.');">🗑 Удалить</button>
+                {% endif %}
+                <hr class="msep">
+                <div class="minfo"><span>ID</span><b>#{{ u.pk }}</b></div>
+                <div class="minfo"><span>Регистрация</span><b>{{ u.date_joined|date:'d.m.Y H:i' }}</b></div>
+                <div class="minfo"><span>Последний вход</span><b>{{ u.last_login|date:'d.m.Y H:i'|default:'Никогда' }}</b></div>
+                <div class="minfo"><span>Всего заказов</span><b>{{ u.orders.count }}</b></div>
+            {% endif %}
+        </div>
+    </aside>
+</form>
+{% endblock %}

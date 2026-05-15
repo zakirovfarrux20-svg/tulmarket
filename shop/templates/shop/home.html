@@ -1,0 +1,198 @@
+{% extends 'shop/base.html' %}
+
+{% block content %}
+<section class="cat-strip-section">
+    <div class="container">
+        <div class="cat-strip" id="catStrip">
+            <button type="button" class="cat-strip__arrow cat-strip__arrow--prev" aria-label="Назад">‹</button>
+            <div class="cat-strip__scroll">
+                <div class="cat-strip__track">
+                    {% for cat in categories %}
+                        {% with preview=cat.products.first %}
+                        <a href="{% url 'shop:category' cat.slug %}" class="cat-pill">
+                            {% if preview and preview.display_image %}
+                                <span class="cat-pill__img">
+                                    <img src="{{ preview.display_image }}" alt="" loading="lazy" onerror="this.style.display='none';this.parentElement.nextElementSibling.style.display='inline-flex'">
+                                </span>
+                                <span class="cat-pill__icon" style="display:none">{{ cat.icon }}</span>
+                            {% else %}
+                                <span class="cat-pill__icon">{{ cat.icon }}</span>
+                            {% endif %}
+                            <span class="cat-pill__name">{{ cat.name }}</span>
+                        </a>
+                        {% endwith %}
+                    {% endfor %}
+                </div>
+            </div>
+            <button type="button" class="cat-strip__arrow cat-strip__arrow--next" aria-label="Вперёд">›</button>
+        </div>
+    </div>
+</section>
+
+<script>
+(function(){
+    const strip = document.getElementById('catStrip');
+    if (!strip) return;
+    const scroll = strip.querySelector('.cat-strip__scroll');
+    const prev = strip.querySelector('.cat-strip__arrow--prev');
+    const next = strip.querySelector('.cat-strip__arrow--next');
+    const step = 320;
+    const EDGE = 4; // tolerance in px
+
+    function maxScroll(){ return scroll.scrollWidth - scroll.clientWidth; }
+
+    next.addEventListener('click', () => {
+        if (scroll.scrollLeft >= maxScroll() - EDGE) {
+            scroll.scrollTo({ left: 0, behavior: 'smooth' });
+        } else {
+            scroll.scrollBy({ left: step, behavior: 'smooth' });
+        }
+    });
+
+    prev.addEventListener('click', () => {
+        if (scroll.scrollLeft <= EDGE) {
+            scroll.scrollTo({ left: maxScroll(), behavior: 'smooth' });
+        } else {
+            scroll.scrollBy({ left: -step, behavior: 'smooth' });
+        }
+    });
+})();
+</script>
+
+<section class="banner">
+    <div class="container">
+        <div class="slider" id="heroSlider">
+            <div class="slider__track">
+
+                <a href="{% url 'shop:category' 'perforators' %}" class="slide slide--1">
+                    <div class="banner__bg"></div>
+                    <div class="banner__content">
+                        <span class="banner__tag">🔥 Хит продаж</span>
+                        <h1 class="banner__title">Профессиональный инструмент —<br><em>с доставкой по Ташкенту</em></h1>
+                        <p class="banner__desc">Перфораторы, болгарки, генераторы Bosch и Makita. Официальная гарантия и сервисное обслуживание.</p>
+                        <div class="banner__cta">
+                            <span class="banner__btn">Смотреть подборку →</span>
+                            <span class="banner__hint">от 400 000 сум</span>
+                        </div>
+                    </div>
+                    <div class="banner__side">
+                        <div class="banner__feat"><span class="banner__feat-icon">⚡</span><div><b>Доставка за 30 минут</b><span>Подача по Ташкенту</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">🛡️</span><div><b>Официальная гарантия</b><span>До 2 лет на каждый товар</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">✅</span><div><b>Без скрытых платежей</b><span>Цена окончательная</span></div></div>
+                    </div>
+                </a>
+
+                <a href="{% url 'shop:category' 'construction' %}" class="slide slide--2">
+                    <div class="banner__bg"></div>
+                    <div class="banner__content">
+                        <span class="banner__tag">🚜 Большая стройка</span>
+                        <h1 class="banner__title">Бетоносмесители и виброплиты.<br><em>На стройку за час.</em></h1>
+                        <p class="banner__desc">Тяжёлая техника для подрядчиков и частных строек. Доставка манипулятором в любую точку города.</p>
+                        <div class="banner__cta">
+                            <span class="banner__btn">Выбрать технику →</span>
+                            <span class="banner__hint">от 1 800 000 сум</span>
+                        </div>
+                    </div>
+                    <div class="banner__side">
+                        <div class="banner__feat"><span class="banner__feat-icon">🚛</span><div><b>Доставка под адрес</b><span>Манипулятор и эвакуатор</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">🛠️</span><div><b>Расходники в комплекте</b><span>Диски, биты, свёрла</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">📅</span><div><b>Рассрочка 0%</b><span>До 12 месяцев</span></div></div>
+                    </div>
+                </a>
+
+                <a href="{% url 'shop:category' 'measure' %}" class="slide slide--3">
+                    <div class="banner__bg"></div>
+                    <div class="banner__content">
+                        <span class="banner__tag">📏 Точность во всём</span>
+                        <h1 class="banner__title">Нивелиры и тепловизоры —<br><em>только для своих.</em></h1>
+                        <p class="banner__desc">Лазерные построители Bosch и тепловизоры Flir для стройки и ремонта. Официальная поставка.</p>
+                        <div class="banner__cta">
+                            <span class="banner__btn">Измерительные приборы →</span>
+                            <span class="banner__hint">от 1 500 000 сум</span>
+                        </div>
+                    </div>
+                    <div class="banner__side">
+                        <div class="banner__feat"><span class="banner__feat-icon">🎯</span><div><b>Точность ±0.2 мм/м</b><span>Профессиональный класс</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">🔋</span><div><b>Заряд в комплекте</b><span>Запасные АКБ</span></div></div>
+                        <div class="banner__feat"><span class="banner__feat-icon">💼</span><div><b>В фирменном кейсе</b><span>Всё нужное под рукой</span></div></div>
+                    </div>
+                </a>
+
+            </div>
+
+            <button class="slider__arrow slider__arrow--prev" type="button" aria-label="Назад">‹</button>
+            <button class="slider__arrow slider__arrow--next" type="button" aria-label="Вперёд">›</button>
+
+            <div class="slider__dots">
+                <button class="slider__dot is-active" type="button" data-slide="0" aria-label="Слайд 1"></button>
+                <button class="slider__dot" type="button" data-slide="1" aria-label="Слайд 2"></button>
+                <button class="slider__dot" type="button" data-slide="2" aria-label="Слайд 3"></button>
+            </div>
+        </div>
+    </div>
+</section>
+
+<script>
+(function(){
+    const slider = document.getElementById('heroSlider');
+    if (!slider) return;
+    const track = slider.querySelector('.slider__track');
+    const slides = track.children;
+    const dots = slider.querySelectorAll('.slider__dot');
+    const total = slides.length;
+    let idx = 0;
+    let timer;
+
+    function go(i){
+        idx = (i + total) % total;
+        track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+        dots.forEach((d, j) => d.classList.toggle('is-active', j === idx));
+    }
+    function next(){ go(idx + 1); }
+    function prev(){ go(idx - 1); }
+    function start(){ stop(); timer = setInterval(next, 6000); }
+    function stop(){ clearInterval(timer); }
+
+    slider.querySelector('.slider__arrow--next').addEventListener('click', (e) => { e.preventDefault(); next(); start(); });
+    slider.querySelector('.slider__arrow--prev').addEventListener('click', (e) => { e.preventDefault(); prev(); start(); });
+    dots.forEach((d, j) => d.addEventListener('click', (e) => { e.preventDefault(); go(j); start(); }));
+    slider.addEventListener('mouseenter', stop);
+    slider.addEventListener('mouseleave', start);
+
+    start();
+})();
+</script>
+
+{% if hot_products %}
+<section class="section" id="hot">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title">🔥 Хиты продаж</h2>
+            <a href="{% url 'shop:catalog' %}" class="section__link">Все товары →</a>
+        </div>
+        <div class="grid grid--4">
+            {% for product in hot_products %}
+                {% include 'shop/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% if new_products %}
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <h2 class="section__title">✨ Новинки</h2>
+            <a href="{% url 'shop:catalog' %}" class="section__link">Все товары →</a>
+        </div>
+        <div class="grid grid--4">
+            {% for product in new_products %}
+                {% include 'shop/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+
+{% endblock %}

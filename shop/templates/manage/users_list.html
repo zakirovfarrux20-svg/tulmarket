@@ -1,0 +1,123 @@
+{% extends 'manage/_base.html' %}
+
+{% block title %}Пользователи{% endblock %}
+{% block page_title %}Пользователи{% endblock %}
+
+{% block content %}
+<div class="utabs">
+    <a href="?role=customers{% if q %}&q={{ q }}{% endif %}" class="utab {% if role != 'admins' %}utab--active{% endif %}">
+        <span class="utab__icon">🛍️</span>
+        <span class="utab__text">
+            <span class="utab__name">Покупатели</span>
+            <span class="utab__count">{{ customers_count }}</span>
+        </span>
+    </a>
+    <a href="?role=admins{% if q %}&q={{ q }}{% endif %}" class="utab {% if role == 'admins' %}utab--active{% endif %}">
+        <span class="utab__icon">🔑</span>
+        <span class="utab__text">
+            <span class="utab__name">Администраторы</span>
+            <span class="utab__count">{{ admins_count }}</span>
+        </span>
+    </a>
+</div>
+
+<div class="mtoolbar">
+    <form method="get" class="mtoolbar__form">
+        <input type="hidden" name="role" value="{{ role }}">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по логину, email, имени..." class="minput">
+        <button class="mbtn" type="submit">Найти</button>
+        {% if q %}<a href="?role={{ role }}" class="mbtn mbtn--ghost">Сброс</a>{% endif %}
+    </form>
+    <a href="{% url 'shop:manage_user_add' %}{% if role == 'admins' %}?as_staff=1{% endif %}" class="mbtn mbtn--primary">
+        ＋ {% if role == 'admins' %}Добавить администратора{% else %}Добавить покупателя{% endif %}
+    </a>
+</div>
+
+<div class="mtable">
+    <table>
+        <thead>
+            <tr>
+                <th>Пользователь</th>
+                <th>Email</th>
+                {% if role != 'admins' %}<th>Заказов</th>{% endif %}
+                <th>Роль</th>
+                <th>Статус</th>
+                <th>Регистрация</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+                <tr>
+                    <td>
+                        <a href="{% url 'shop:manage_user_detail' u.pk %}" class="mlink">
+                            <strong>{{ u.username }}</strong>
+                        </a>
+                        {% if u.first_name or u.last_name %}
+                            <div style="font-size: 12px; color: var(--muted); margin-top: 2px;">{{ u.first_name }} {{ u.last_name }}</div>
+                        {% endif %}
+                    </td>
+                    <td>{{ u.email|default:'—' }}</td>
+                    {% if role != 'admins' %}<td><strong>{{ u.orders_count }}</strong></td>{% endif %}
+                    <td>
+                        {% if u.is_superuser %}
+                            <span class="mtag mtag--hot">Супер-админ</span>
+                        {% elif u.is_staff %}
+                            <span class="mtag mtag--new">Админ</span>
+                        {% else %}
+                            <span style="color: var(--muted); font-size: 13px;">Покупатель</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if u.is_active %}
+                            <span class="mstock mstock--ok">Активен</span>
+                        {% else %}
+                            <span class="mstock mstock--out">Заблокирован</span>
+                        {% endif %}
+                    </td>
+                    <td style="font-size: 13px; color: var(--muted);">{{ u.date_joined|date:'d.m.Y' }}</td>
+                    <td style="text-align: right;">
+                        <a href="{% url 'shop:manage_user_detail' u.pk %}" class="mbtn-sm">Открыть</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7"><p class="mempty">
+                    {% if role == 'admins' %}Администраторов нет{% else %}Покупателей пока нет{% endif %}
+                </p></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<style>
+.utabs {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+}
+.utab {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px;
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    color: var(--text-2);
+    transition: all 0.15s;
+    min-width: 200px;
+}
+.utab:hover { border-color: var(--border-2); color: var(--text); }
+.utab--active {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow: 0 4px 12px rgba(79, 70, 229, 0.12);
+}
+.utab__icon { font-size: 22px; }
+.utab__text { display: flex; flex-direction: column; gap: 2px; }
+.utab__name { font-weight: 700; font-size: 14px; }
+.utab__count { font-size: 12px; color: var(--muted); font-weight: 600; }
+.utab--active .utab__count { color: var(--accent); }
+</style>
+{% endblock %}

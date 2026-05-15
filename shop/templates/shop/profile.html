@@ -1,0 +1,70 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}Личный кабинет — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="profile">
+        <aside class="profile__sidebar">
+            <div class="profile__user">
+                <div class="profile__avatar">{{ user.first_name.0|default:user.username.0|upper }}</div>
+                <div>
+                    <div class="profile__name">{{ user.first_name|default:user.username }}</div>
+                    <div class="profile__email">{{ user.email }}</div>
+                </div>
+            </div>
+            <nav class="profile__nav">
+                <a href="{% url 'shop:profile' %}" class="profile__nav-item active">
+                    <span>📦</span> Мои заказы
+                </a>
+                <a href="{% url 'shop:catalog' %}" class="profile__nav-item">
+                    <span>🛍️</span> Перейти в каталог
+                </a>
+                <a href="{% url 'shop:logout' %}" class="profile__nav-item profile__nav-item--danger">
+                    <span>🚪</span> Выйти
+                </a>
+            </nav>
+        </aside>
+
+        <div class="profile__content">
+            <h1 class="page-title">Мои заказы</h1>
+            {% if orders %}
+                <div class="orders">
+                    {% for order in orders %}
+                        <div class="order">
+                            <div class="order__head">
+                                <div>
+                                    <div class="order__num">Заказ №{{ order.id }}</div>
+                                    <div class="order__date">{{ order.created_at|date:"d.m.Y H:i" }}</div>
+                                </div>
+                                <span class="order__status order__status--{{ order.status }}">{{ order.get_status_display }}</span>
+                            </div>
+                            <div class="order__items">
+                                {% for item in order.items.all %}
+                                    <a href="{{ item.product.get_absolute_url }}" class="order__item">
+                                        <span class="order__item-name">🛒 {{ item.product.name }}</span>
+                                        <span class="order__item-qty">× {{ item.quantity }} шт.</span>
+                                        <span class="order__item-price">{{ item.subtotal|money }} сум</span>
+                                    </a>
+                                {% endfor %}
+                            </div>
+                            <div class="order__foot">
+                                <span>Итого:</span>
+                                <span class="order__total">{{ order.total|money }} сум</span>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="empty__icon">📦</div>
+                    <h3>У вас ещё нет заказов</h3>
+                    <p>Выберите инструменты для покупки в нашем каталоге</p>
+                    <a href="{% url 'shop:catalog' %}" class="btn btn--primary">Перейти в каталог</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

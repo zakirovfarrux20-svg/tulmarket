@@ -1,0 +1,80 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}Товары{% endblock %}
+{% block page_title %}Товары{% endblock %}
+
+{% block content %}
+<div class="mtoolbar">
+    <form method="get" class="mtoolbar__form">
+        <input type="text" name="q" value="{{ q }}" placeholder="Поиск по названию или бренду..." class="minput">
+        <select name="cat" class="minput" onchange="this.form.submit()">
+            <option value="">Все категории</option>
+            {% for c in categories %}
+                <option value="{{ c.slug }}" {% if c.slug == cat %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit" class="mbtn">Найти</button>
+    </form>
+    <a href="{% url 'shop:manage_product_add' %}" class="mbtn mbtn--primary">➕ Добавить товар</a>
+</div>
+
+<div class="mtable">
+    <table>
+        <thead>
+            <tr>
+                <th></th>
+                <th>Название</th>
+                <th>Категория</th>
+                <th>Бренд</th>
+                <th>Цена</th>
+                <th>Остаток</th>
+                <th>Метки</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for p in products %}
+                <tr>
+                    <td>
+                        {% if p.display_image %}
+                            <img src="{{ p.display_image }}" class="mthumb" alt="">
+                        {% else %}
+                            <div class="mthumb mthumb--ph">{{ p.category.icon }}</div>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'shop:manage_product_edit' p.pk %}" class="mlink">{{ p.name }}</a>
+                        <div style="font-size:11px;color:var(--muted);font-weight:700;margin-top:2px;letter-spacing:.04em">{{ p.sku }}</div>
+                    </td>
+                    <td>{{ p.category.icon }} {{ p.category.name }}</td>
+                    <td>{{ p.brand }}</td>
+                    <td>
+                        <b>{{ p.price|money }} сум</b>
+                        {% if p.old_price %}<br><small style="text-decoration:line-through;opacity:.6">{{ p.old_price|money }}</small>{% endif %}
+                    </td>
+                    <td>
+                        {% if p.stock == 0 %}
+                            <span class="mstock mstock--out">Нет</span>
+                        {% elif p.stock < 5 %}
+                            <span class="mstock mstock--low">{{ p.stock }} шт</span>
+                        {% else %}
+                            <span class="mstock mstock--ok">{{ p.stock }} шт</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if p.is_new %}<span class="mtag mtag--new">NEW</span>{% endif %}
+                        {% if p.is_hot %}<span class="mtag mtag--hot">HOT</span>{% endif %}
+                    </td>
+                    <td>
+                        <a href="{% url 'shop:manage_product_edit' p.pk %}" class="mbtn-sm">Изменить</a>
+                        <a href="{% url 'shop:manage_product_delete' p.pk %}" class="mbtn-sm mbtn-sm--danger">Удалить</a>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="8" class="mempty">Товаров пока нет. <a href="{% url 'shop:manage_product_add' %}" class="mlink">Добавить первый →</a></td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

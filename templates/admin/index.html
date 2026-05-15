@@ -1,0 +1,16 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static admin_extras %}
+
+{% block coltype %}colM{% endblock %}
+
+{% block bodyclass %}{{ block.super }} dashboard{% endblock %}
+
+{% block breadcrumbs %}{% endblock %}
+
+{% block nav-breadcrumbs %}{% endblock %}
+
+{% block content %}
+{% shop_dashboard %}
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

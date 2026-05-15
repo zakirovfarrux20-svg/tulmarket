@@ -1,0 +1,191 @@
+{% extends 'manage/_base.html' %}
+
+{% block title %}{% if product %}{{ product.name }}{% else %}Новый товар{% endif %}{% endblock %}
+{% block page_title %}{% if product %}Редактировать товар{% else %}Новый товар{% endif %}{% endblock %}
+
+{% block content %}
+<div class="mtip">
+    <span class="mtip__icon">📝</span>
+    <div>
+        <strong>Как заполнить:</strong> укажите название, категорию и цену — это обязательные поля. Загрузите хотя бы одно фото товара. Описание и характеристики появятся в карточке товара на сайте.
+    </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" class="mform">
+    {% csrf_token %}
+
+    <div class="mform__grid">
+        <div class="mform__main">
+            <section class="mcard">
+                <h3 class="mcard__title">📦 Основное</h3>
+                <label class="mfield">
+                    <span class="mfield__label">Название товара *</span>
+                    <input type="text" name="name" required class="minput" value="{{ product.name|default:'' }}" placeholder="Bosch GBH 2-26 DRE">
+                </label>
+                <div class="mrow2">
+                    <label class="mfield">
+                        <span class="mfield__label">Категория *</span>
+                        <select name="category" required class="minput">
+                            <option value="">— Выберите —</option>
+                            {% for c in categories %}
+                                <option value="{{ c.pk }}" {% if product and product.category_id == c.pk %}selected{% endif %}>{{ c.icon }} {{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <label class="mfield">
+                        <span class="mfield__label">Бренд</span>
+                        <input type="text" name="brand" class="minput" value="{{ product.brand|default:'Generic' }}" placeholder="Bosch">
+                    </label>
+                </div>
+                <label class="mfield">
+                    <span class="mfield__label">URL-адрес (slug)</span>
+                    <input type="text" name="slug" class="minput" value="{{ product.slug|default:'' }}" placeholder="заполнится автоматически">
+                    <small class="mfield__hint">Если оставить пустым — сгенерируется из названия.</small>
+                </label>
+            </section>
+
+            <section class="mcard">
+                <h3 class="mcard__title">💰 Цена и остаток</h3>
+                <div class="mrow3">
+                    <label class="mfield">
+                        <span class="mfield__label">Аренда, сум / сутки *</span>
+                        <input type="number" name="price" required class="minput" value="{{ product.price|default:'' }}" placeholder="90000" step="1" min="0">
+                    </label>
+                    <label class="mfield">
+                        <span class="mfield__label">Старая цена</span>
+                        <input type="number" name="old_price" class="minput" value="{{ product.old_price|default:'' }}" placeholder="для скидки" step="1" min="0">
+                    </label>
+                    <label class="mfield">
+                        <span class="mfield__label">На складе, шт</span>
+                        <input type="number" name="stock" class="minput" value="{{ product.stock|default:'10' }}" min="0">
+                    </label>
+                </div>
+                <label class="mfield">
+                    <span class="mfield__label">Залог, сум</span>
+                    <input type="number" name="deposit" class="minput" value="{{ product.deposit|default:'' }}" placeholder="1000000" step="1" min="0">
+                    <small class="mfield__hint">Возвратный залог. Оставьте пустым, если без залога.</small>
+                </label>
+            </section>
+
+            <section class="mcard">
+                <h3 class="mcard__title">🖼️ Фотографии</h3>
+                <div class="muploader">
+                    <input type="file" name="photos" id="photos" multiple accept="image/*" class="muploader__input">
+                    <label for="photos" class="muploader__label">
+                        <div class="muploader__icon">📸</div>
+                        <div class="muploader__title">Выбрать несколько фото</div>
+                        <div class="muploader__hint">
+                            В окне выбора файлов удерживайте <b>Ctrl</b> (Windows) или <b>⌘ Cmd</b> (Mac)<br>
+                            и кликайте по нескольким файлам — выберется сразу 2, 3 или больше.<br>
+                            Первое фото станет главным.
+                        </div>
+                        <div class="muploader__count" id="photos-count"></div>
+                    </label>
+                </div>
+
+                <div class="mgallery" id="preview-gallery"></div>
+
+                {% if product %}
+                    {% if product.image or product.images.all %}
+                        <div class="mfield__label" style="margin-top:14px">Уже загруженные фото</div>
+                        <div class="mgallery">
+                            {% if product.image %}
+                                <div class="mgallery__item mgallery__item--main">
+                                    <img src="{{ product.image.url }}" alt="">
+                                    <span class="mgallery__badge">ГЛАВНОЕ</span>
+                                </div>
+                            {% endif %}
+                            {% for img in product.images.all %}
+                                <div class="mgallery__item">
+                                    <img src="{{ img.image.url }}" alt="">
+                                    <a href="{% url 'shop:manage_product_image_delete' img.pk %}" class="mgallery__del" title="Удалить" onclick="return confirm('Удалить это фото?')">✕</a>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endif %}
+            </section>
+
+            <section class="mcard">
+                <h3 class="mcard__title">📝 Описание</h3>
+                <label class="mfield">
+                    <span class="mfield__label">Краткое описание</span>
+                    <input type="text" name="short_description" class="minput" value="{{ product.short_description|default:'' }}" placeholder="Перфоратор SDS-Plus 800 Вт, 2.7 Дж">
+                    <small class="mfield__hint">Одна строка для карточки товара.</small>
+                </label>
+                <label class="mfield">
+                    <span class="mfield__label">Полное описание</span>
+                    <textarea name="description" class="minput" rows="5" placeholder="Подробный текст для страницы товара...">{{ product.description|default:'' }}</textarea>
+                </label>
+                <label class="mfield">
+                    <span class="mfield__label">Характеристики</span>
+                    <textarea name="features" class="minput" rows="6" placeholder="Патрон SDS-Plus&#10;Мощность 800 Вт&#10;Энергия удара 2.7 Дж">{{ product.features|default:'' }}</textarea>
+                    <small class="mfield__hint">Каждая характеристика с новой строки.</small>
+                </label>
+            </section>
+
+        </div>
+
+        <aside class="mform__side">
+            <div class="msave">
+                <button type="submit" name="save" class="mbtn mbtn--primary mbtn--big">💾 Сохранить</button>
+                <button type="submit" name="save_and_add" class="mbtn mbtn--ghost">Сохранить и добавить ещё</button>
+                <a href="{% url 'shop:manage_products' %}" class="mbtn mbtn--ghost">Отмена</a>
+                {% if product %}
+                    <hr class="msep">
+                    <a href="{% url 'shop:manage_product_delete' product.pk %}" class="mbtn mbtn--danger">🗑 Удалить товар</a>
+                {% endif %}
+            </div>
+        </aside>
+    </div>
+</form>
+
+<script>
+(function() {
+    var input = document.getElementById('photos');
+    var counter = document.getElementById('photos-count');
+    var preview = document.getElementById('preview-gallery');
+    var dt = new DataTransfer();  // накопитель файлов
+
+    function render() {
+        preview.innerHTML = '';
+        if (dt.files.length === 0) {
+            counter.textContent = '';
+            return;
+        }
+        counter.textContent = 'Выбрано: ' + dt.files.length + ' фото';
+        Array.from(dt.files).forEach(function(file, idx) {
+            var url = URL.createObjectURL(file);
+            var item = document.createElement('div');
+            item.className = 'mgallery__item' + (idx === 0 ? ' mgallery__item--main' : '');
+            item.innerHTML =
+                '<img src="' + url + '" alt="">' +
+                (idx === 0 ? '<span class="mgallery__badge">ГЛАВНОЕ</span>' : '') +
+                '<a href="#" class="mgallery__del" data-idx="' + idx + '" title="Убрать">✕</a>';
+            preview.appendChild(item);
+        });
+    }
+
+    input.addEventListener('change', function(e) {
+        // Добавляем новые файлы к уже выбранным
+        Array.from(e.target.files).forEach(function(f) { dt.items.add(f); });
+        input.files = dt.files;
+        render();
+    });
+
+    preview.addEventListener('click', function(e) {
+        if (e.target.classList.contains('mgallery__del')) {
+            e.preventDefault();
+            var idx = parseInt(e.target.dataset.idx, 10);
+            var newDt = new DataTransfer();
+            Array.from(dt.files).forEach(function(f, i) {
+                if (i !== idx) newDt.items.add(f);
+            });
+            dt = newDt;
+            input.files = dt.files;
+            render();
+        }
+    });
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}{% if category %}{{ category.name }}{% else %}Каталог{% endif %} — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="breadcrumbs">
+        <a href="{% url 'shop:home' %}">Главная</a> /
+        <a href="{% url 'shop:catalog' %}">Каталог</a>
+        {% if category %} / <span>{{ category.name }}</span>{% endif %}
+    </div>
+
+    <div class="catalog-head">
+        <h1 class="page-title">
+            {% if category %}{{ category.icon }} {{ category.name }}
+            {% elif query %}Поиск: «{{ query }}»
+            {% else %}Все товары{% endif %}
+        </h1>
+        <form method="get" class="sort-form">
+            <input type="hidden" name="q" value="{{ query }}">
+            {% for b in selected_brands %}<input type="hidden" name="brand" value="{{ b }}">{% endfor %}
+            <input type="hidden" name="price_min" value="{{ price_min }}">
+            <input type="hidden" name="price_max" value="{{ price_max }}">
+            {% if in_stock_only %}<input type="hidden" name="in_stock" value="1">{% endif %}
+            {% if on_sale_only %}<input type="hidden" name="on_sale" value="1">{% endif %}
+            <select name="sort" onchange="this.form.submit()" class="sort-select">
+                <option value="">Сортировка</option>
+                <option value="price_asc" {% if sort == 'price_asc' %}selected{% endif %}>Сначала дешевле</option>
+                <option value="price_desc" {% if sort == 'price_desc' %}selected{% endif %}>Сначала дороже</option>
+                <option value="rating" {% if sort == 'rating' %}selected{% endif %}>По рейтингу</option>
+            </select>
+        </form>
+    </div>
+
+    <div class="catalog-layout">
+        <aside class="filters">
+            <form method="get" class="filters__form">
+                <input type="hidden" name="q" value="{{ query }}">
+                <input type="hidden" name="sort" value="{{ sort }}">
+
+                <div class="filters__group">
+                    <div class="filters__title">Цена, сум</div>
+                    <div class="filters__price">
+                        <input type="number" name="price_min" value="{{ price_min }}" placeholder="{{ price_min_db|money }}" class="filters__price-input" min="0">
+                        <span>—</span>
+                        <input type="number" name="price_max" value="{{ price_max }}" placeholder="{{ price_max_db|money }}" class="filters__price-input" min="0">
+                    </div>
+                </div>
+
+                {% if available_brands %}
+                <div class="filters__group">
+                    <div class="filters__title">Бренд</div>
+                    <div class="filters__list">
+                        {% for b in available_brands %}
+                            <label class="filters__check">
+                                <input type="checkbox" name="brand" value="{{ b }}" {% if b in selected_brands %}checked{% endif %}>
+                                <span>{{ b }}</span>
+                            </label>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="filters__group">
+                    <div class="filters__title">Дополнительно</div>
+                    <label class="filters__check">
+                        <input type="checkbox" name="in_stock" value="1" {% if in_stock_only %}checked{% endif %}>
+                        <span>Только в наличии</span>
+                    </label>
+                    <label class="filters__check">
+                        <input type="checkbox" name="on_sale" value="1" {% if on_sale_only %}checked{% endif %}>
+                        <span>Со скидкой</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn btn--primary btn--full">Применить</button>
+                <a href="?" class="filters__reset">Сбросить все фильтры</a>
+            </form>
+        </aside>
+
+        <div class="catalog-results">
+            {% if products %}
+                <div class="grid grid--3">
+                    {% for product in products %}
+                        {% include 'shop/_product_card.html' %}
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="empty">
+                    <div class="empty__icon">🔍</div>
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуйте изменить фильтры или поисковый запрос</p>
+                    <a href="?" class="btn btn--primary">Сбросить фильтры</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

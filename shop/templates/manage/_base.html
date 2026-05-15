@@ -1,0 +1,74 @@
+{% load static %}<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Админка{% endblock %} | TulMarket</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/manage.css' %}">
+</head>
+<body>
+<aside class="mside">
+    <div class="mside__brand">⚡ Tool<span>Rent</span></div>
+    <nav class="mside__nav">
+        <a href="{% url 'shop:manage_dashboard' %}" class="mside__link{% if request.resolver_match.url_name == 'manage_dashboard' %} active{% endif %}">
+            <span class="mside__icon">📊</span> Главная
+        </a>
+        <div class="mside__group">Магазин</div>
+        <a href="{% url 'shop:manage_orders' %}" class="mside__link{% if 'order' in request.resolver_match.url_name %} active{% endif %}">
+            <span class="mside__icon">🛒</span> Заказы
+        </a>
+        <a href="{% url 'shop:manage_products' %}" class="mside__link{% if 'product' in request.resolver_match.url_name %} active{% endif %}">
+            <span class="mside__icon">🛍️</span> Товары
+        </a>
+        <a href="{% url 'shop:manage_categories' %}" class="mside__link{% if 'categor' in request.resolver_match.url_name %} active{% endif %}">
+            <span class="mside__icon">📁</span> Категории
+        </a>
+        <a href="{% url 'shop:manage_users' %}" class="mside__link{% if 'user' in request.resolver_match.url_name %} active{% endif %}">
+            <span class="mside__icon">👤</span> Пользователи
+        </a>
+        <a href="{% url 'shop:manage_reviews' %}" class="mside__link{% if 'review' in request.resolver_match.url_name %} active{% endif %}">
+            <span class="mside__icon">⭐</span> Отзывы
+        </a>
+        <div class="mside__group">Быстро</div>
+        <a href="{% url 'shop:manage_product_add' %}" class="mside__link mside__link--accent">
+            <span class="mside__icon">➕</span> Добавить товар
+        </a>
+        <a href="{% url 'shop:manage_category_add' %}" class="mside__link mside__link--accent">
+            <span class="mside__icon">➕</span> Добавить категорию
+        </a>
+        <div class="mside__group">Прочее</div>
+        <a href="/" class="mside__link">
+            <span class="mside__icon">🌐</span> Открыть сайт
+        </a>
+        <a href="{% url 'shop:logout' %}" class="mside__link">
+            <span class="mside__icon">🚪</span> Выйти
+        </a>
+    </nav>
+</aside>
+
+<div class="mmain">
+    <header class="mtopbar">
+        <div class="mtopbar__title">{% block page_title %}Админка{% endblock %}</div>
+        <div class="mtopbar__user">
+            <span class="mtopbar__avatar">{{ user.first_name.0|default:user.username.0|upper }}</span>
+            <span>{{ user.first_name|default:user.username }}</span>
+        </div>
+    </header>
+
+    {% if messages %}
+        <div class="mmessages">
+            {% for message in messages %}
+                <div class="malert malert--{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main class="mcontent">
+        {% block content %}{% endblock %}
+    </main>
+</div>
+</body>
+</html>

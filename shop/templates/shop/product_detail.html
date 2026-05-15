@@ -1,0 +1,318 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}{{ product.name }} — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="breadcrumbs">
+        <a href="{% url 'shop:home' %}">Главная</a> /
+        <a href="{% url 'shop:catalog' %}">Каталог</a> /
+        <a href="{{ product.category.get_absolute_url }}">{{ product.category.name }}</a> /
+        <span>{{ product.name }}</span>
+    </div>
+
+    <div class="product">
+        <div class="product__gallery">
+            <div class="product__media">
+                {% if product.all_images %}
+                    <img src="{{ product.all_images.0 }}" alt="{{ product.name }}" id="pgallery-main">
+                {% else %}
+                    <div class="product__placeholder">{{ product.category.icon }}</div>
+                {% endif %}
+                <div class="pcard__badges">
+                    {% if product.is_new_auto %}<span class="pbadge pbadge--new">NEW</span>{% endif %}
+                    {% if product.is_hot_auto %}<span class="pbadge pbadge--hot">🔥 HOT</span>{% endif %}
+                    {% if product.discount_percent %}<span class="pbadge pbadge--sale">−{{ product.discount_percent }}%</span>{% endif %}
+                </div>
+            </div>
+            {% if product.all_images|length > 1 %}
+                <div class="product__thumbs">
+                    {% for url in product.all_images %}
+                        <button type="button" class="product__thumb{% if forloop.first %} active{% endif %}"
+                                onclick="document.getElementById('pgallery-main').src='{{ url }}';document.querySelectorAll('.product__thumb').forEach(function(t){t.classList.remove('active');});this.classList.add('active');">
+                            <img src="{{ url }}" alt="">
+                        </button>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        </div>
+
+        <div class="product__info">
+            <div class="product__brand-row">
+                <span class="product__brand">{{ product.brand }}</span>
+                <span class="product__sku" title="Артикул товара">№ {{ product.sku }}</span>
+            </div>
+            <h1 class="product__title">{{ product.name }}</h1>
+            <div class="product__meta">
+                <a href="#reviews" class="product__rating-pill">★ {{ review_avg|default:product.rating }} · {{ review_total }} отзыв{{ review_total|pluralize:"ов,а,ов" }}</a>
+                {% if product.stock > 0 %}
+                    <span class="product__stock-pill product__stock-pill--ok">В наличии · {{ product.stock }} шт</span>
+                {% else %}
+                    <span class="product__stock-pill product__stock-pill--out">Нет в наличии</span>
+                {% endif %}
+            </div>
+
+            {% if product.features_list %}
+            <div class="features-block">
+                <h3>Характеристики</h3>
+                <ul class="features-list">
+                    {% for f in product.features_list %}
+                        <li>{{ f }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="product__price-box">
+                <div class="product__price">{{ product.price|money }} <small>сум</small></div>
+                <div class="product__price-hint">В наличии</div>
+            </div>
+
+            <ul class="product-perks">
+                <li><b>Доставка</b> по Ташкенту от 30 000 сум, в день заказа до 18:00</li>
+                <li><b>Самовывоз</b> бесплатно — Чиланзар, 24 квартал</li>
+                <li><b>Гарантия</b> 24 мес. от производителя, сервис в нашем СЦ</li>
+                <li><b>Оплата:</b> Click, Payme, Uzcard, Humo, наличными или в рассрочку 0-0-12</li>
+            </ul>
+
+            <form action="{% url 'shop:cart_add' product.id %}" method="post" class="add-to-cart">
+                {% csrf_token %}
+                <input type="hidden" name="rent_days" value="1">
+
+                <div class="qty-stepper" data-max="{{ product.stock }}">
+                    <button type="button" class="qty-stepper__btn" data-action="dec" aria-label="Уменьшить">−</button>
+                    <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="qty-stepper__input">
+                    <button type="button" class="qty-stepper__btn" data-action="inc" aria-label="Увеличить">+</button>
+                </div>
+                <input type="hidden" name="override" value="False">
+                <button type="submit" class="btn btn--primary btn--big">🛒 Купить</button>
+            </form>
+
+<script>
+(function(){
+    document.querySelectorAll('.qty-stepper').forEach(function(s){
+        var input = s.querySelector('.qty-stepper__input');
+        var max = parseInt(s.dataset.max || '99', 10);
+        s.querySelectorAll('.qty-stepper__btn').forEach(function(b){
+            b.addEventListener('click', function(){
+                var v = parseInt(input.value || '1', 10);
+                if (b.dataset.action === 'inc') v = Math.min(max, v + 1);
+                else v = Math.max(1, v - 1);
+                input.value = v;
+            });
+        });
+    });
+})();
+</script>
+
+        </div>
+    </div>
+
+    {% if product.description %}
+    <section class="product-desc-section">
+        <div class="product-desc__head">
+            <span class="product-desc__chip">Описание товара</span>
+        </div>
+        <div class="product-desc__body">
+            <p>{{ product.description|linebreaksbr }}</p>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="reviews-section" id="reviews">
+        <div class="reviews-head">
+            <div>
+                <span class="product-desc__chip">Отзывы покупателей</span>
+            </div>
+            {% if reviews %}
+            <div class="reviews-summary">
+                <div class="reviews-summary__score">
+                    <span class="reviews-summary__num">{{ review_avg }}</span>
+                    <span class="reviews-summary__stars">{% for _ in "12345"|make_list %}{% if forloop.counter <= review_avg %}★{% else %}☆{% endif %}{% endfor %}</span>
+                </div>
+                <div class="reviews-summary__total">на основе {{ review_total }} отзыв{{ review_total|pluralize:"ов,а,ов" }}</div>
+            </div>
+            {% endif %}
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert--{{ message.tags|default:'info' }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <div class="review-form-wrap">
+        {% if user.is_authenticated %}
+            {% if user_already_reviewed %}
+                <div class="review-already">✓ Вы уже оставили отзыв на этот товар. Спасибо!</div>
+            {% else %}
+                <form method="post" class="review-form" action="{{ product.get_absolute_url }}#reviews">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="add_review">
+                    <h3 class="review-form__title">Оставить отзыв</h3>
+                    <div class="review-form__rating">
+                        <span class="review-form__label">Ваша оценка:</span>
+                        <div class="star-rating" id="starRating">
+                            {% for n in "54321"|make_list %}
+                                <input type="radio" name="rating" id="star{{ n }}" value="{{ n }}" {% if n == '5' %}checked{% endif %}>
+                                <label for="star{{ n }}" title="{{ n }} звёзд">★</label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    <textarea name="text" class="form-input review-form__text" rows="3" placeholder="Поделитесь впечатлениями о товаре..." minlength="5" required></textarea>
+                    <button type="submit" class="btn btn--primary">Отправить отзыв</button>
+                </form>
+            {% endif %}
+        {% else %}
+            <div class="review-login-prompt">
+                💬 <a href="{% url 'shop:login' %}?next={{ request.path }}">Войдите</a> или <a href="{% url 'shop:signup' %}">зарегистрируйтесь</a>, чтобы оставить отзыв.
+            </div>
+        {% endif %}
+        </div>
+
+        {% if reviews %}
+        <div class="reviews-grid">
+            {% for r in reviews %}
+                <article class="review">
+                    <header class="review__head">
+                        <div class="review__avatar">{{ r.author|slice:":1" }}</div>
+                        <div class="review__meta">
+                            <div class="review__author">{{ r.author }}</div>
+                            <div class="review__date">{{ r.created_at|date:"d.m.Y" }}</div>
+                        </div>
+                        <div class="review__stars" data-rating="{{ r.rating }}">
+                            {% for _ in "12345"|make_list %}{% if forloop.counter <= r.rating %}★{% else %}<span class="review__star--off">★</span>{% endif %}{% endfor %}
+                        </div>
+                    </header>
+                    <p class="review__text">{{ r.text }}</p>
+                    {% if r.admin_reply %}
+                        <div class="review__reply">
+                            <div class="review__reply-head">
+                                <span class="review__reply-icon">⚡</span>
+                                <span class="review__reply-author">Ответ магазина TulMarket</span>
+                                {% if r.reply_date %}<span class="review__reply-date">{{ r.reply_date|date:"d.m.Y" }}</span>{% endif %}
+                            </div>
+                            <p class="review__reply-text">{{ r.admin_reply }}</p>
+                        </div>
+                    {% endif %}
+                </article>
+            {% endfor %}
+        </div>
+        {% else %}
+            <div class="reviews-empty">
+                <div class="reviews-empty__icon">💬</div>
+                <h4>Отзывов пока нет</h4>
+                <p>Будьте первым, кто оставит отзыв на этот товар!</p>
+            </div>
+        {% endif %}
+    </section>
+
+    <section class="certs-section">
+        <div class="product-desc__head">
+            <span class="product-desc__chip">Как пользоваться</span>
+        </div>
+        {% with slug=product.category.slug %}
+        <div class="certs-grid">
+            <div class="cert">
+                <div class="cert__icon">1️⃣</div>
+                <div class="cert__info">
+                    <div class="cert__title">Подготовка к работе</div>
+                    <div class="cert__meta">
+                        {% if slug == 'perforators' %}Установите подходящий бур, проверьте крепление патрона SDS.
+                        {% elif slug == 'drills' %}Зарядите аккумулятор полностью, подберите биту под шуруп.
+                        {% elif slug == 'grinders' %}Установите диск нужного типа (отрезной/зачистной), проверьте затяжку гайки.
+                        {% elif slug == 'gas-power' %}Залейте топливо (бензин АИ-92 + масло 2Т), проверьте натяжение цепи/лески.
+                        {% elif slug == 'welders' %}Подключите массу, установите электрод/проволоку, выставьте ток по толщине металла.
+                        {% elif slug == 'construction' %}Установите на ровную площадку, проверьте уровень масла и затяжку креплений.
+                        {% elif slug == 'measure' %}Установите батарейки, выставьте на штатив, дождитесь самовыравнивания.
+                        {% elif slug == 'power' %}Проверьте уровень масла, заземлите корпус, подключите потребителя через автомат.
+                        {% else %}Внимательно прочитайте инструкцию и подготовьте рабочее место.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="cert">
+                <div class="cert__icon">2️⃣</div>
+                <div class="cert__info">
+                    <div class="cert__title">Безопасность</div>
+                    <div class="cert__meta">
+                        {% if slug == 'perforators' or slug == 'drills' or slug == 'grinders' %}Защитные очки, перчатки и наушники обязательны. Работайте двумя руками.
+                        {% elif slug == 'gas-power' %}Не курите при заправке. Каска, очки и защита ног обязательны.
+                        {% elif slug == 'welders' %}Сварочная маска со светофильтром, краги, спецодежда из плотной ткани.
+                        {% elif slug == 'construction' %}Не подходить к рабочим органам ближе 1 м. Каска и спецобувь обязательны.
+                        {% elif slug == 'measure' %}Не направляйте лазерный луч в глаза. Используйте очки для лазера красного класса.
+                        {% elif slug == 'power' %}УЗО обязательно. Не работайте под дождём. Соблюдайте полярность.
+                        {% else %}Используйте средства индивидуальной защиты согласно типу работ.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="cert">
+                <div class="cert__icon">3️⃣</div>
+                <div class="cert__info">
+                    <div class="cert__title">Использование</div>
+                    <div class="cert__meta">
+                        {% if slug == 'perforators' %}Удерживайте перпендикулярно поверхности, давите умеренно — инструмент работает за счёт удара.
+                        {% elif slug == 'drills' %}Начинайте на низких оборотах, увеличивайте по мере захода. Не перегружайте мотор.
+                        {% elif slug == 'grinders' %}Двигайте плавно, без рывков. Не используйте боковую плоскость диска для зачистки.
+                        {% elif slug == 'gas-power' %}Прогрейте 1–2 мин на холостом ходу. Делайте перерывы каждые 20 минут.
+                        {% elif slug == 'welders' %}Держите дугу 2–3 мм. Двигайтесь равномерно, скорость зависит от тока.
+                        {% elif slug == 'construction' %}Загружайте равномерно, не превышайте паспортную нагрузку.
+                        {% elif slug == 'measure' %}Дождитесь устойчивого сигнала, фиксируйте результат сразу.
+                        {% elif slug == 'power' %}Не превышайте номинальную мощность (макс. 80% от пиковой длительно).
+                        {% else %}Соблюдайте режимы работы, указанные в характеристиках товара.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="cert">
+                <div class="cert__icon">4️⃣</div>
+                <div class="cert__info">
+                    <div class="cert__title">Уход и хранение</div>
+                    <div class="cert__meta">
+                        {% if slug == 'perforators' or slug == 'drills' or slug == 'grinders' %}Очищайте от пыли после работы, смазывайте патрон 1 раз в месяц.
+                        {% elif slug == 'gas-power' %}Сливайте бензин при хранении &gt; 30 дней. Натачивайте/меняйте режущий орган.
+                        {% elif slug == 'welders' %}Храните в сухом месте. Электроды — в герметичной упаковке.
+                        {% elif slug == 'construction' %}После работы промойте водой, смажьте подвижные узлы.
+                        {% elif slug == 'measure' %}Извлекайте батарейки при долгом хранении. Берегите от ударов.
+                        {% elif slug == 'power' %}Меняйте масло каждые 50 моточасов. Храните в сухом проветриваемом месте.
+                        {% else %}Очищайте после работы и храните в сухом месте.
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endwith %}
+        <div class="certs-trust">
+            <div class="certs-trust__item"><span>📞</span> Консультация мастера: +998 71 200-00-00</div>
+            <div class="certs-trust__item"><span>🎥</span> Видео-инструкции в личном кабинете</div>
+            <div class="certs-trust__item"><span>🛡️</span> Гарантия 12 месяцев</div>
+        </div>
+    </section>
+
+    {% if related %}
+    <section class="section">
+        <h2 class="section__title">Похожие товары</h2>
+        <div class="grid grid--4">
+            {% for product in related %}
+                {% include 'shop/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if recent_products %}
+    <section class="section">
+        <div class="section__head">
+            <h2 class="section__title">👁 Вы недавно смотрели</h2>
+        </div>
+        <div class="grid grid--4">
+            {% for product in recent_products %}
+                {% include 'shop/_product_card.html' %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

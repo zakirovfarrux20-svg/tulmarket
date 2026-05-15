@@ -1,0 +1,11 @@
+{% extends 'shop/_auth_layout.html' %}
+
+{% block title %}Регистрация — TulMarket{% endblock %}
+{% block auth_icon %}✨{% endblock %}
+{% block auth_title %}Создать аккаунт{% endblock %}
+{% block auth_subtitle %}Введите имя, фамилию и пароль{% endblock %}
+{% block auth_submit %}Зарегистрироваться{% endblock %}
+
+{% block auth_footer %}
+    Уже есть аккаунт? <a href="{% url 'shop:login' %}" class="auth__link">Войти →</a>
+{% endblock %}

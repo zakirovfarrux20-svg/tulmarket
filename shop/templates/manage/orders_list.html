@@ -1,0 +1,41 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}Заказы{% endblock %}
+{% block page_title %}Заказы{% endblock %}
+
+{% block content %}
+<div class="mtoolbar">
+    <div class="mfilters">
+        <a href="{% url 'shop:manage_orders' %}" class="mchip{% if not status %} active{% endif %}">Все</a>
+        {% for code, label in statuses %}
+            <a href="?status={{ code }}" class="mchip{% if status == code %} active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="mtable">
+    <table>
+        <thead>
+            <tr>
+                <th>№</th><th>Клиент</th><th>Телефон</th><th>Сумма</th><th>Статус</th><th>Дата</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for o in orders %}
+                <tr>
+                    <td><b>#{{ o.pk }}</b></td>
+                    <td><a href="{% url 'shop:manage_order_detail' o.pk %}" class="mlink">{{ o.full_name }}</a></td>
+                    <td>{{ o.phone }}</td>
+                    <td><b>{{ o.total|money }} сум</b></td>
+                    <td><span class="mstatus mstatus--{{ o.status }}">{{ o.get_status_display }}</span></td>
+                    <td>{{ o.created_at|date:'d.m.Y H:i' }}</td>
+                    <td><a href="{% url 'shop:manage_order_detail' o.pk %}" class="mbtn-sm">Открыть</a></td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="mempty">Заказов пока нет.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

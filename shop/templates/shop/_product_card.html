@@ -1,0 +1,41 @@
+{% load shop_extras %}
+<div class="pcard-wrap">
+    <a href="{{ product.get_absolute_url }}" class="pcard">
+        <div class="pcard__media">
+            {% if product.display_image %}
+                <img src="{{ product.display_image }}" alt="{{ product.name }}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='grid'">
+                <div class="pcard__placeholder" style="display:none">{{ product.category.icon }}</div>
+            {% else %}
+                <div class="pcard__placeholder">{{ product.category.icon }}</div>
+            {% endif %}
+            <div class="pcard__badges">
+                {% if product.is_new_auto %}<span class="pbadge pbadge--new">NEW</span>{% endif %}
+                {% if product.is_hot_auto %}<span class="pbadge pbadge--hot">🔥 HOT</span>{% endif %}
+                {% if product.discount_percent %}<span class="pbadge pbadge--sale">−{{ product.discount_percent }}%</span>{% endif %}
+            </div>
+            <div class="pcard__price-tag">
+                <span class="pcard__price">{{ product.price|money }}</span>
+                <span class="pcard__currency">сум</span>
+            </div>
+        </div>
+        <div class="pcard__info">
+            <div class="pcard__head">
+                <span class="pcard__brand">{{ product.brand }}</span>
+                <span class="pcard__rating">★ {{ product.avg_rating }}</span>
+            </div>
+            <div class="pcard__title">{{ product.name }}</div>
+            <div class="pcard__old">В наличии</div>
+            <div class="pcard__cta">
+                <span class="pcard__cta-text">Купить</span>
+                <span class="pcard__cta-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </span>
+            </div>
+        </div>
+    </a>
+    <button type="button" class="pcard__heart {% if product.id in wishlist_ids %}is-active{% endif %}"
+            data-toggle-url="{% url 'shop:wishlist_toggle' product.id %}"
+            aria-label="В избранное">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    </button>
+</div>

@@ -1,0 +1,303 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}Главная{% endblock %}
+{% block page_title %}Главная{% endblock %}
+
+{% block content %}
+
+<div class="dh-hello">
+    <div>
+        <h1>Здравствуйте, {{ user.first_name|default:user.username }} 👋</h1>
+        <p>Управляйте товарами, заказами и категориями в одном месте.</p>
+    </div>
+    <a href="/" target="_blank" class="dh-hello__site">
+        <span>Открыть сайт</span><span>↗</span>
+    </a>
+</div>
+
+<div class="dh-tiles">
+    <a href="{% url 'shop:manage_orders' %}" class="dh-tile">
+        <div class="dh-tile__icon">🛒</div>
+        <div class="dh-tile__num">{{ orders_count }}</div>
+        <div class="dh-tile__label">Заказы{% if new_orders_count %} <span class="dh-tile__bdg">{{ new_orders_count }} новых</span>{% endif %}</div>
+    </a>
+    <a href="{% url 'shop:manage_products' %}" class="dh-tile">
+        <div class="dh-tile__icon">🛍️</div>
+        <div class="dh-tile__num">{{ products_count }}</div>
+        <div class="dh-tile__label">Товары</div>
+    </a>
+    <a href="{% url 'shop:manage_categories' %}" class="dh-tile">
+        <div class="dh-tile__icon">📁</div>
+        <div class="dh-tile__num">{{ categories_count|default:'—' }}</div>
+        <div class="dh-tile__label">Категории</div>
+    </a>
+    <a href="{% url 'shop:manage_users' %}" class="dh-tile">
+        <div class="dh-tile__icon">👤</div>
+        <div class="dh-tile__num">{{ users_count|default:'—' }}</div>
+        <div class="dh-tile__label">Пользователи</div>
+    </a>
+</div>
+
+<div class="dh-actions">
+    <a href="{% url 'shop:manage_product_add' %}" class="dh-actions__btn dh-actions__btn--primary">＋ Добавить товар</a>
+    <a href="{% url 'shop:manage_category_add' %}" class="dh-actions__btn">＋ Добавить категорию</a>
+    {% if low_stock_count %}
+        <a href="{% url 'shop:manage_products' %}" class="dh-actions__warn">⚠️ {{ low_stock_count }} {{ low_stock_count|pluralize:"товар,товара,товаров" }} заканчиваются</a>
+    {% endif %}
+    {% if out_of_stock_count %}
+        <a href="{% url 'shop:manage_products' %}" class="dh-actions__danger">⛔ {{ out_of_stock_count }} закончились</a>
+    {% endif %}
+</div>
+
+<div class="dh-grid">
+    <section class="dh-panel">
+        <div class="dh-panel__head">
+            <h3>Последние заказы</h3>
+            <a href="{% url 'shop:manage_orders' %}" class="dh-panel__link">Все →</a>
+        </div>
+        <div class="dh-panel__body">
+            {% for order in recent_orders %}
+                <a href="{% url 'shop:manage_order_detail' order.pk %}" class="dh-row">
+                    <div class="dh-row__main">
+                        <strong>#{{ order.pk }} — {{ order.full_name }}</strong>
+                        <small>{{ order.phone }} · {{ order.created_at|date:'d.m.Y H:i' }}</small>
+                    </div>
+                    <div class="dh-row__price">{{ order.total|money }}</div>
+                    <span class="dh-row__st dh-row__st--{{ order.status }}">{{ order.get_status_display }}</span>
+                </a>
+            {% empty %}
+                <p class="dh-empty">Заказов пока нет</p>
+            {% endfor %}
+        </div>
+    </section>
+
+    <section class="dh-panel">
+        <div class="dh-panel__head">
+            <h3>Заканчиваются на складе</h3>
+            <a href="{% url 'shop:manage_products' %}" class="dh-panel__link">Все →</a>
+        </div>
+        <div class="dh-panel__body">
+            {% for p in low_stock_products %}
+                <a href="{% url 'shop:manage_product_edit' p.pk %}" class="dh-row">
+                    {% if p.display_image %}
+                        <img src="{{ p.display_image }}" class="dh-row__img" alt="">
+                    {% else %}
+                        <div class="dh-row__img dh-row__img--ph">{{ p.category.icon }}</div>
+                    {% endif %}
+                    <div class="dh-row__main">
+                        <strong>{{ p.name|truncatechars:40 }}</strong>
+                        <small>{{ p.brand }} · {{ p.price|money }} сум</small>
+                    </div>
+                    <span class="dh-row__stock dh-row__stock--{% if p.stock == 0 %}out{% else %}low{% endif %}">
+                        {% if p.stock == 0 %}нет{% else %}{{ p.stock }} шт{% endif %}
+                    </span>
+                </a>
+            {% empty %}
+                <p class="dh-empty">Все товары в достатке ✅</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+
+<style>
+/* ===== HELLO ===== */
+.dh-hello {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 22px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid #ece4d6;
+    flex-wrap: wrap;
+}
+.dh-hello h1 {
+    margin: 0 0 4px;
+    font-size: 24px;
+    font-weight: 800;
+    color: #1c1b1a;
+    letter-spacing: -0.02em;
+}
+.dh-hello p { margin: 0; color: #75706a; font-size: 14px; }
+.dh-hello__site {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 16px;
+    border: 1.5px solid #ece4d6;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    color: #4f46e5;
+    transition: all 0.15s;
+}
+.dh-hello__site:hover { border-color: #4f46e5; background: #f5f3ff; color: #4f46e5; }
+
+/* ===== TILES ===== */
+.dh-tiles {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+}
+@media (max-width: 1100px) { .dh-tiles { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px)  { .dh-tiles { grid-template-columns: 1fr; } }
+.dh-tile {
+    background: #ffffff;
+    border: 1.5px solid #ece4d6;
+    border-radius: 16px;
+    padding: 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #1c1b1a;
+    transition: all 0.2s;
+    min-height: 150px;
+}
+.dh-tile:hover {
+    border-color: #4f46e5;
+    transform: translateY(-3px);
+    box-shadow: 0 12px 26px rgba(79, 70, 229, 0.15);
+    color: #1c1b1a;
+}
+.dh-tile__icon {
+    font-size: 30px;
+    line-height: 1;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 4px 8px rgba(79, 70, 229, 0.2));
+}
+.dh-tile__num {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1;
+    color: #1c1b1a;
+    letter-spacing: -0.02em;
+}
+.dh-tile__label {
+    font-size: 14px;
+    color: #75706a;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+.dh-tile__bdg {
+    background: #4f46e5;
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* ===== QUICK ACTIONS ===== */
+.dh-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
+}
+.dh-actions__btn,
+.dh-actions__warn,
+.dh-actions__danger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 11px 18px;
+    border: 1.5px solid #ece4d6;
+    border-radius: 11px;
+    font-weight: 700;
+    font-size: 14px;
+    background: #fff;
+    color: #1c1b1a;
+    transition: all 0.15s;
+}
+.dh-actions__btn:hover { border-color: #4f46e5; background: #f5f3ff; color: #4f46e5; }
+.dh-actions__btn--primary {
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 60%, #0891b2 100%);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 6px 14px rgba(79, 70, 229, 0.28);
+}
+.dh-actions__btn--primary:hover { color: #fff; transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79, 70, 229, 0.42); border-color: transparent; }
+.dh-actions__warn { background: #fef3c7; border-color: #fde68a; color: #92400e; }
+.dh-actions__warn:hover { background: #fde68a; color: #92400e; }
+.dh-actions__danger { background: #fee2e2; border-color: #fecaca; color: #991b1b; }
+.dh-actions__danger:hover { background: #fecaca; color: #991b1b; }
+
+/* ===== PANELS ===== */
+.dh-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+@media (max-width: 1024px) { .dh-grid { grid-template-columns: 1fr; } }
+.dh-panel {
+    background: #fff;
+    border: 1px solid #ece4d6;
+    border-radius: 14px;
+    overflow: hidden;
+}
+.dh-panel__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    background: #fdfaf6;
+    border-bottom: 1px solid #ece4d6;
+}
+.dh-panel__head h3 { margin: 0; font-size: 15px; font-weight: 700; color: #1c1b1a; }
+.dh-panel__link { font-size: 13px; color: #4f46e5; font-weight: 700; }
+.dh-panel__body { max-height: 380px; overflow-y: auto; }
+.dh-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid #f5f0e8;
+    color: #1c1b1a;
+    transition: background 0.1s;
+}
+.dh-row:hover { background: #f5f3ff; color: #1c1b1a; }
+.dh-row:last-child { border-bottom: none; }
+.dh-row__img,
+.dh-row__img--ph {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    object-fit: cover;
+    display: flex; align-items: center; justify-content: center;
+    background: #eef2ff;
+    font-size: 20px;
+    flex-shrink: 0;
+    border: 1px solid #ece4d6;
+}
+.dh-row__main { flex: 1; min-width: 0; }
+.dh-row__main strong { display: block; font-size: 14px; font-weight: 600; color: #1c1b1a; }
+.dh-row__main small  { color: #75706a; font-size: 12px; }
+.dh-row__price { font-weight: 800; color: #4f46e5; white-space: nowrap; }
+.dh-row__st {
+    font-size: 11px;
+    padding: 4px 9px;
+    border-radius: 7px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+}
+.dh-row__st--new        { background: #eef2ff; color: #4338ca; }
+.dh-row__st--processing { background: #fef3c7; color: #b45309; }
+.dh-row__st--shipped    { background: #ccfbf1; color: #115e59; }
+.dh-row__st--delivered  { background: #dcfce7; color: #166534; }
+.dh-row__stock {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 7px;
+    white-space: nowrap;
+}
+.dh-row__stock--low { background: #fef3c7; color: #92400e; }
+.dh-row__stock--out { background: #fee2e2; color: #991b1b; }
+.dh-empty { padding: 28px 20px; color: #75706a; text-align: center; font-size: 14px; }
+</style>
+{% endblock %}

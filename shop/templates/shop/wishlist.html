@@ -1,0 +1,26 @@
+{% extends 'shop/base.html' %}
+{% load shop_extras %}
+
+{% block title %}Избранное — TulMarket{% endblock %}
+
+{% block content %}
+<div class="container">
+    <h1 class="page-title">❤️ Избранное</h1>
+
+    {% if products %}
+        <p style="color: var(--text-dim); margin-bottom: 28px;">Сохранённых товаров: <b>{{ products|length }}</b></p>
+        <div class="grid grid--4">
+            {% for product in products %}
+                {% include 'shop/_product_card.html' %}
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <div class="empty__icon">💔</div>
+            <h3>Здесь пока пусто</h3>
+            <p>Нажимайте на сердечко на карточках товаров — они появятся здесь</p>
+            <a href="{% url 'shop:catalog' %}" class="btn btn--primary">Перейти в каталог</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

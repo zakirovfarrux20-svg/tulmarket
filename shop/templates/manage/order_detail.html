@@ -1,0 +1,64 @@
+{% extends 'manage/_base.html' %}
+{% load shop_extras %}
+
+{% block title %}Заказ #{{ order.pk }}{% endblock %}
+{% block page_title %}Заказ #{{ order.pk }}{% endblock %}
+
+{% block content %}
+<div class="mform__grid">
+    <div class="mform__main">
+        <section class="mcard">
+            <h3 class="mcard__title">👤 Покупатель</h3>
+            <div class="minfo"><span>ФИО:</span><b>{{ order.full_name }}</b></div>
+            <div class="minfo"><span>Телефон:</span><b>{{ order.phone }}</b></div>
+            <div class="minfo"><span>Email:</span><b>{{ order.email|default:'—' }}</b></div>
+            <div class="minfo"><span>Адрес:</span><b>{{ order.address }}</b></div>
+            {% if order.comment %}
+                <div class="minfo"><span>Комментарий:</span><b>{{ order.comment }}</b></div>
+            {% endif %}
+        </section>
+
+        <section class="mcard">
+            <h3 class="mcard__title">🛒 Товары в заказе</h3>
+            <div class="mtable">
+                <table>
+                    <thead><tr><th>Товар</th><th>Цена</th><th>Кол-во</th><th>Сумма</th></tr></thead>
+                    <tbody>
+                        {% for item in order.items.all %}
+                            <tr>
+                                <td>{{ item.product.name }}</td>
+                                <td>{{ item.price|money }} сум</td>
+                                <td>{{ item.quantity }}</td>
+                                <td><b>{{ item.subtotal|money }} сум</b></td>
+                            </tr>
+                        {% endfor %}
+                        <tr style="background:var(--bg-soft)">
+                            <td colspan="3" style="text-align:right"><b>Итого:</b></td>
+                            <td style="font-size:18px;color:var(--primary-light)"><b>{{ order.total|money }} сум</b></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <aside class="mform__side">
+        <form method="post" class="msave">
+            {% csrf_token %}
+            <div class="mfield">
+                <span class="mfield__label">Статус заказа</span>
+                <select name="status" class="minput">
+                    {% for code, label in statuses %}
+                        <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="mbtn mbtn--primary mbtn--big">💾 Сохранить статус</button>
+            <a href="{% url 'shop:manage_orders' %}" class="mbtn mbtn--ghost">← К списку</a>
+            <hr class="msep">
+            <div class="minfo"><span>Создан:</span><b>{{ order.created_at|date:'d.m.Y H:i' }}</b></div>
+            <div class="minfo"><span>Сумма:</span><b style="color:var(--primary-light)">{{ order.total|money }} сум</b></div>
+        </form>
+    </aside>
+</div>
+{% endblock %}
